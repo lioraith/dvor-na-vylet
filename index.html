@@ -853,16 +853,24 @@ function glassHouse(){
  collider(-66,-12,17,14);collider(-50,-5,20,2);collider(-50,-18.2,20,.6)
 }
 
-// Historical waterfront masonry, based on 2020 archive views.
+// Civilian historical shoreline, artist interpretation of archived views.
 function historicCoast(){
- const stone=photoMaterial(10,0x9c8c74);
- function masonry(x,y,z,w,h,d){block(world,stone,x,y,z,w,h,d);for(let r=0;r<Math.floor(h/.48);r++)for(let j=0;j<Math.ceil(w/.85);j++){let a=x-w/2+.43+j*.85+(r%2?.24:0);if(a>x+w/2-.25)continue;block(world,[0x9a8c78,0xb4a791,0x8d8271,0xaba08b][(r+j)%4],a,y-h/2+.25+r*.48,z-d/2-.045,.76,.4,.12)}}
- masonry(-20,-5.4,-43,17,2.8,2.2);masonry(5,-5.6,-44.3,26,2.4,2.1);masonry(26,-5.7,-42.9,12,2.2,2.0);
- for(let x of [-28,-18,-9,1,12,23]){masonry(x,-3.55,-43.2,2.2,2.8,2.1);block(world,0xa49b85,x,-1.92,-43.2,2.7,.42,2.4)}
- for(let [x,w] of [[-23,7.8],[-13.5,6.8],[-4,7.6],[6.8,9],[17.5,8]]){masonry(x,-2.26,-43.2,w,.65,2);for(let i=0;i<5;i++){let a=Math.PI*i/4;block(world,0xa99d87,x+Math.cos(a)*1.3,-3.2+Math.sin(a)*.84,-44.26,.47,.43,.22).rotation.z=a-Math.PI/2}}
- for(let i=0;i<28;i++){let x=-34+i*2.35,z=-46.2+rnd()*1.5;sphere(world,[0x83816d,0x9f917b,0x746f5f][i%3],x,-6.49,z,.45+rnd()*.55,.22+rnd()*.28,.45+rnd()*.48)}
+ const rough=tex(512,512,q=>{q.fillStyle='#817362';q.fillRect(0,0,512,512);
+ for(let row=0;row<23;row++){let x=-20+(row%2)*12;while(x<512){let w=14+rnd()*26,h=13+rnd()*9,y=row*22+(rnd()-.5)*4;q.fillStyle=['#a69780','#b6a78e','#95836c','#c3b295','#817668','#aba18b'][Math.floor(rnd()*6)];q.beginPath();q.moveTo(x+2,y+2);q.lineTo(x+w-1,y+1+rnd()*3);q.lineTo(x+w-2,y+h-2);q.lineTo(x+2+rnd()*3,y+h);q.closePath();q.fill();x+=w}}
+ for(let i=0;i<26000;i++){q.fillStyle=i%2?'#40372a22':'#eee0c92e';q.fillRect(rnd()*512,rnd()*512,1+rnd()*2,1+rnd()*2)}
+ });rough.wrapS=rough.wrapT=T.RepeatWrapping;rough.anisotropy=4;
+ const stone=new T.MeshLambertMaterial({map:rough,color:0xe0d5c0});
+ function mass(x,y,z,w,h,d){const geo=new T.BoxGeometry(w,h,d,Math.ceil(w*1.3),Math.ceil(h*1.4),Math.ceil(d*1.4));const p=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<p.count;i++){let px=p.getX(i),py=p.getY(i),pz=p.getZ(i),a=Math.sin(px*3.4+py*4.9+pz*7.5)*Math.cos(pz*4.1+py*2.7);p.setXYZ(i,px+a*.14,py+a*.19,pz+a*.27);uv.setXY(i,uv.getX(i)*w/3,uv.getY(i)*h/2.6)}geo.computeVertexNormals();return mesh(scene,geo,stone,x,y,z)}
+ // Low cellar remains with broken stone roofs and recessed entrances.
+ mass(34,-4.53,-43.8,8.8,4.4,3.8);mass(25,-4.73,-44.7,5.1,4.0,3.9);mass(17.3,-4.62,-44.6,6.5,4.25,4.5);mass(7.5,-4.66,-43.5,8.8,4.3,4.8);mass(-1.2,-5.42,-43,5.4,2.5,3.1);
+ for(let [x,w,y,z] of [[29,5.6,-2.94,-44.2],[21.8,3.8,-2.58,-44.6],[12.3,3.6,-2.45,-43.9]]){mass(x,y,z,w,.78,3.8);block(world,0x25221e,x,-5.13,z+1.25,w,3.05,.18);for(let i=0;i<3;i++)mass(x-w/2+i*.20,-3.82-i*.23,z-.65,.4,.6,.53)}
+ for(let i=0;i<11;i++){let x=5+i*3.1,y=-2.62+rnd()*.5,z=-44+rnd()*1.4;mass(x,y,z,1.4+rnd()*2.2,.48+rnd()*.28,1.5+rnd()*1.7)}
+ for(let i=0;i<43;i++){const x=1+rnd()*39,z=-47.5+rnd()*2.1;const o=sphere(world,[0x83816d,0x9f917b,0x746f5f,0xada28f][i%4],x,-6.72+rnd()*.18,z,.32+rnd()*.73,.13+rnd()*.49,.35+rnd()*.68);o.rotation.z=rnd()*.5}
  for(let i=0;i<22;i++){let y=-.16-i*.295,z=-35.7-i*.53;block(world,0xb3a28c,-52,y-.18,z,7.3,.35,.60);block(world,0x998d79,-55.9,y+.11,z,.42,.51,.57);block(world,0x998d79,-48.1,y+.11,z,.42,.51,.57)}
  block(world,0xac9e8a,-52,-6.63,-47.7,8,.36,3.2);
+ // Weathered clay above the stone remains; exposed patches blend into green bank.
+ const bare=tex(512,256,q=>{q.fillStyle='#ab9780';q.fillRect(0,0,512,256);for(let i=0;i<19000;i++){q.fillStyle=['#8e765b52','#d2b89a63','#8c897138','#caa98b70','#7a715c60'][i%5];q.fillRect(rnd()*512,rnd()*256,1+rnd()*4,1+rnd()*4)}});bare.wrapS=bare.wrapT=T.RepeatWrapping;bare.repeat.set(7,1);
+ const gp=new T.PlaneGeometry(49,7.5,38,5),p=gp.attributes.position;for(let i=0;i<p.count;i++){let a=p.getX(i),b=p.getY(i);p.setZ(i,.13+Math.sin(a*.8+b*.5)*.09);p.setX(i,a+Math.sin(b)*.12)}gp.computeVertexNormals();const soil=mesh(scene,gp,new T.MeshLambertMaterial({map:bare}),18,-2.35,-39.35);soil.rotation.x=-Math.PI/2-.595;
 }
 
 const rides=['BMX','МТБ','САМОКАТ','СКЕЙТ'],tricks=['360°','БЭКФЛИП','ТЕЙЛВИП','КИКФЛИП'],black=0x191923,chrome=0xc6cfda;
@@ -1076,7 +1084,7 @@ function bikes(a,c,r,d){
 }
 
 let lastUI=-1,needsDraw=true,previousPick=-1;let toast='',toastLife=0,drag=null,boost=false,frames=0,fps=0,fpsStart=0,best=0,chain=0,combo=0,place=0;
-const spots=[['ФОНТАН',-1,21,-.05],['УЛ. ШЕВЧЕНКО',-29,31,pi/2],['НАБЕРЕЖНАЯ',-24,-31,-pi/2],['ПЛОЩАДКА',-25,1,-pi/2],['ПАРК ШЕВЧЕНКО',91.4,109,pi],['ПЛОЩАДЬ',95,205,pi],['ДОМ КУЛЬТУРЫ',-17,52,pi],['СПОРТКОМПЛЕКС',103,31,.49],['ЦЕНТР ЗАНЯТОСТИ',-45,-12,pi/2],['УНИВЕРМАГ',-21,140,pi]];
+const spots=[['ФОНТАН',-1,21,-.05],['УЛ. ШЕВЧЕНКО',-29,31,pi/2],['НАБЕРЕЖНАЯ',-24,-31,-pi/2],['ПЛОЩАДКА',-25,1,-pi/2],['ПАРК ШЕВЧЕНКО',91.4,109,pi],['ПЛОЩАДЬ',95,190,pi],['ДОМ КУЛЬТУРЫ',-17,52,pi],['СПОРТКОМПЛЕКС',103,31,.49],['ЦЕНТР ЗАНЯТОСТИ',-45,-12,pi/2],['УНИВЕРМАГ',-21,140,pi]];
 function resolution(){
  if(!renderer)return;
  needsDraw=true;renderer.setPixelRatio(Math.min(1.45,devicePixelRatio,Math.sqrt(1260000/(innerWidth*innerHeight)))*quality);
@@ -1087,7 +1095,7 @@ function respawn(j){
  place=j;const [name,x,z,yaw]=spots[j];player=people[chosen];Object.assign(player,{x,z,yaw,v:0,air:0,y:0,trick:false});angle=yaw;orbit=tilt=0;
  player.a.visible=player.sh.visible=true;flash(name)
 }
-function nextPlace(){respawn((place+1)%spots.length);view=place===2?3:place===1||place===4?1:0}
+function nextPlace(){respawn((place+1)%spots.length);view=place===2||place===5?3:place===1||place===4?1:0}
 function go(){
  if(!renderer)return;mode='play';respawn(place);combo=0;chain=0;showTime=0;clearInput();tone(360,.17,810,.045,'triangle');ambience()
 }
@@ -1249,7 +1257,7 @@ function miniMap(){
  const left=portrait?99-ox:105-ox,top=portrait?239-oy:238-oy;
  at(left,top,.68);
  box(-116,-124,232,248,'#17221be0',15,ink,4);
- g.save();g.scale(.63,.63);g.transform(-.866,.5,-.5,-.866,0,0);g.translate(-22,-98);
+ g.save();g.beginPath();g.roundRect(-112,-120,224,234,11);g.clip();g.scale(.63,.63);g.transform(-.866,.5,-.5,-.866,0,0);g.translate(-22,-98);
  function mapPoly(p,c){g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length;i++)g.lineTo(...p[i]);g.closePath();g.fillStyle=c;g.fill()}
  mapPoly([[146.3,233.8],[50.2,223.1],[43.9,186],[145.5,188.6]],'#ada48b');
  for(const p of [[[138.3,228.7],[107.9,226.7],[138.7,189.8]],[[103.1,227.7],[92.1,197.8],[108.6,200.3],[115.5,185.9],[137.4,187.2]],[[84.1,225.7],[57.5,223.5],[51.8,191]],[[84.2,220.6],[55.9,188.7],[91.6,191.4]]])mapPoly(p,'#6e7549');
@@ -1280,7 +1288,7 @@ function layer(){
   words('Соединяй трюки в серии, чтобы получить больше очков.',x,y+141,19,yellow,0,550,0,true);
   button('back','ПОНЯТНО',x,y+216,361,home)
  }else{
-  spots.forEach((s,i)=>chip('spot'+i,s[0],x+(i%2?128:-128),y-153+Math.floor(i/2)*51,240,()=>{respawn(i);view=i===2?3:i===1||i===4?1:0;pause()},place===i));
+  spots.forEach((s,i)=>chip('spot'+i,s[0],x+(i%2?128:-128),y-153+Math.floor(i/2)*51,240,()=>{respawn(i);view=i===2||i===5?3:i===1||i===4?1:0;pause()},place===i));
   button('resume','ПРОДОЛЖИТЬ',x,y+121,435,pause);chip('home','СМЕНИТЬ РАЙДЕРА',x,y+224,321,home)
  }
 }
