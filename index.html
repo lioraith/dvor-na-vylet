@@ -107,8 +107,8 @@ const PLAN={
  {id:'music',name:'Музична школа',h:5.9,wall:0xe3a064,roof:0x754843,p:[[702,196],[726,183],[767,257],[727,278],[702,232]],type:'music'},
  {id:'historicCivic',name:'Історична адміністративна будівля',h:7.1,wall:0xd3c9bc,roof:0x686d70,p:[[756,149],[781,135],[826,213],[798,228]]},
  {id:'library',name:'Дитяча бібліотека',h:5.1,wall:0xddd8c1,roof:0x7c756b,p:[[835,273],[889,246],[908,284],[854,311]]},
- {id:'job',name:'Центр зайнятості',h:13.5,wall:0xd9d7cf,roof:0x677d7f,p:[[833,337],[868,319],[892,364],[858,383]],type:'glass'},
- {id:'sportMain',name:'Спортивний комплекс',h:8.8,wall:0xc7b6a1,roof:0x736d66,p:[[394,565],[439,544],[447,565],[584,503],[601,545],[465,610],[478,644],[436,663]],type:'gym'},
+ {id:'job',name:'Центр зайнятості',h:13.5,wall:0xe4e2d9,roof:0xc9ceca,p:[[833,337],[868,319],[892,364],[858,383]],type:'glass'},
+ {id:'sportMain',name:'Спортивний комплекс',h:8.8,wall:0xd6d8d2,roof:0x9e7b7c,p:[[394,565],[439,544],[447,565],[584,503],[601,545],[465,610],[478,644],[436,663]],type:'gym'},
  {id:'sportSide',h:5.5,wall:0xd8c7aa,roof:0x7b776b,p:[[482,479],[574,430],[590,460],[498,512]]},
  {id:'sportWest1',h:4.3,wall:0xd7c6ab,roof:0x8d7465,p:[[245,655],[271,641],[300,700],[272,714]]},
  {id:'sportWest2',h:4.1,wall:0xc8b6a1,roof:0x937769,p:[[289,720],[345,694],[358,726],[303,749]]},
@@ -209,10 +209,44 @@ function pointIn([u,v],p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)
 function minSeg(p,a,b){let dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)}
 function isPaved(p,extra=0){return [...PLAN.streets,...PLAN.paths].some(l=>l.p.slice(1).some((b,i)=>minSeg(p,l.p[i],b)<(l.w/2+extra)/S))}
 function elev(p){const u=p[0];let t=PLAN.shoreTop;for(let i=1;i<t.length;i++)if(u<=t[i][0])return lerp(t[i-1][1],t[i][1],clamp((u-t[i-1][0])/(t[i][0]-t[i-1][0]),0,1));return t.at(-1)[1]}
+// Dated 2021 aerial photos establish the general high, eroded bank and vegetation.
+ // Keep the mapped top and waterline fixed; only the intermediate slope is displaced.
+function shoreLineAt(line,u){for(let i=1;i<line.length;i++)if(u<=line[i][0])return lerp(line[i-1][1],line[i][1],clamp((u-line[i-1][0])/(line[i][0]-line[i-1][0]),0,1));return line.at(-1)[1]}
+function bankAt(u,t){
+ const a=shoreLineAt(PLAN.shoreTop,u),b=shoreLineAt(PLAN.shoreBottom,u);
+ const wav=Math.sin(u*.096)*.35+Math.sin(u*.029+1.2)*.67+Math.sin(u*.359+2)*.17;
+ // Irregular upper strata and lower ledges; the mapped endpoints do not move.
+ const z=lerp(a,b,t)+Math.sin(t*PI)*(wav*2.3+Math.sin(u*.17+t*16)*1.3);
+ const y=-7.2*t+Math.sin(t*PI)*(wav*.48+.32*Math.sin(t*TAU*1.9+u*.065));
+ return new T.Vector3(X(u),y,Z(z));
+}
+function buildShoreSlope(){
+ let seed=74130;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const topo=new Set([...PLAN.shoreTop,...PLAN.shoreBottom].map(p=>p[0]));
+ for(let u=-175;u<=1170;u+=5)topo.add(u);const xs=Array.from(topo).sort((a,b)=>a-b),rows=18;
+ const verts=[],uv=[],cols=[],indices=[];
+ for(let i=0;i<xs.length;i++)for(let j=0;j<=rows;j++){
+  let t=j/rows,u=xs[i],p=bankAt(u,t);verts.push(p.x,p.y,p.z);uv.push(p.x*.21, t*2.4);
+  let strata=.50+.31*Math.sin(t*27.3+u*.021)+.18*Math.sin(u*.17+t*35.)+(.5-rnd())*.15;
+  let grass=Math.max(0,Math.sin(u*.035+1.1)+.5*Math.cos(u*.11-t*8)-.32)*Math.pow(1.-t,2);
+  let c=new T.Color(0x8b7d70).lerp(new T.Color(0xc9bca9),clamp(strata,0.,1.));
+  c.lerp(new T.Color(0x71854a),clamp(grass*.58,0.,.7));if(t>.88)c.lerp(new T.Color(0x6e6b5d),(t-.88)*2.5);
+  cols.push(c.r,c.g,c.b);
+ }
+ for(let i=0;i<xs.length-1;i++)for(let j=0;j<rows;j++){let a=i*(rows+1)+j,b=a+rows+1;indices.push(a,b,a+1,b,b+1,a+1)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const stone=proceduralTexture(512,512,(c,w,h)=>{c.fillStyle='#d0c5b3';c.fillRect(0,0,w,h);for(let i=0;i<16000;i++){c.fillStyle=['#aaa08b44','#f3e8cf55','#72675528','#c2b6a055'][i%4];c.fillRect(rnd()*w,rnd()*h,1+rnd()*7,1+rnd()*3)}for(let j=0;j<60;j++){const y=rnd()*h,x=rnd()*w;c.strokeStyle=['#6f63524f','#fbefd254','#8c7b6749'][j%3];c.lineWidth=.6+rnd()*2;c.beginPath();c.moveTo(x,y);c.lineTo(x+15+rnd()*100,y+(rnd()-.5)*3);c.stroke()}});
+ const mat=new T.MeshLambertMaterial({map:stone,vertexColors:true,side:T.DoubleSide});addMesh(geo,mat);
+ // Stone debris along the waterline and small bushes in irregular patches, not a flat wall.
+ const rock=new T.DodecahedronGeometry(1,0);
+ for(let i=0;i<480;i++){let u=-160+rnd()*1310,t=clamp(.83+rnd()*.20,0,1),q=bankAt(u,t),k=.12+rnd()*.40;if(rnd()>.94)k*=2.1;staticPiece(rock,[0xa79b88,0xbdb19b,0x8f8877,0x9d937c][i%4],q.x,q.y+.12*k,q.z,k*(1+rnd()),k*.55,k*.82,rnd()*PI,rnd()*.35,rnd()*.28)}
+ for(let i=0;i<155;i++){let u=420+rnd()*560,t=.17+rnd()*.73;if(u>815&&u<870)continue;let p=bankAt(u,t),k=.24+rnd()*.55;staticPiece(rock,[0xa9a08d,0xbcb2a0,0x8f8574][i%3],p.x,p.y+.06,p.z+.18,k*1.9,k*.24,k*.68,rnd()*.5,0,rnd()*.13)}
+ for(let i=0;i<210;i++){let u=-155+rnd()*1300;const cluster=Math.sin(u*.034)+.55*Math.sin(u*.119+2);if(cluster<.38||u>680&&u<795||u>823&&u<863)continue;let t=.08+rnd()*.73,p=bankAt(u,t),size=.28+rnd()*.97;for(let j=0;j<4;j++){const a=rnd()*TAU,k=rnd()*size*.84;ball([0x4d6e3b,0x6b8246,0x849657,0x617743][j],p.x+Math.cos(a)*k,p.y+size*.44,p.z+Math.sin(a)*k,size*.67,size*.62,size*.65)}}
+ for(let c of [610,650,802,875,910])for(let i=0;i<18;i++){let u=c+(rnd()-.5)*28,t=.15+rnd()*.59,p=bankAt(u,t),k=.25+rnd()*.85;for(let j=0;j<3;j++){let a=j*TAU/3+rnd();ball([0x556f3c,0x6b8047,0x7c904b][j],p.x+Math.cos(a)*k*.6,p.y+k*.4,p.z+Math.sin(a)*k*.5,k*.8,k*.65,k*.8)}}
+}
 function buildTerrain(){
  const top=[[-175,-170],[1170,-170],...PLAN.shoreTop.slice().reverse()];flatPoly(top,-.035,surfaceMat('grass',0xa5be81),6.2);
- const verts=[],uv=[];for(let i=1;i<PLAN.shoreTop.length;i++){let a=PLAN.shoreTop[i-1],b=PLAN.shoreTop[i],c=PLAN.shoreBottom[i],d=PLAN.shoreBottom[i-1];for(let [p,y] of [[a,0],[b,0],[c,-7.2],[a,0],[c,-7.2],[d,-7.2]]){let [x,z]=M(p);verts.push(x,y,z);uv.push(x/4,(z-y)/4)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();addMesh(g,surfaceMat('earth',0xaa947b));
+ buildShoreSlope();
  // Approximate calm pre-2022 Kakhovka reservoir: irregular wind ripples and sky reflection,
  // rather than a repeating checkerboard normal pattern. Fade small ripples at distance.
  const riverG=new T.PlaneGeometry(1200,1200),wave=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:`varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:`
@@ -248,7 +282,7 @@ function buildTerrain(){
  if(PLAN.heartBed){flatPoly(PLAN.heartBed,.027,surfaceMat('earth',0x90816a),3.2);curb(PLAN.heartBed,.16,0xd3cbbf,.14)}
  const fountainPlaza=Array.from({length:36},(_,i)=>[702+17*Math.cos(i*TAU/36),410+17*Math.sin(i*TAU/36)]);flatPoly(fountainPlaza,.026,surfaceMat('brick'),3.8);
  const promenade=[[643,519],[815,418],[826,436],[652,536]];flatPoly(promenade,.025,surfaceMat('brick',0xe0d7c9),3);curb(promenade,.10,0xc7c5bd,.15);
- for(let i=0;i<PLAN.shoreTop.length-1;i++){const a=PLAN.shoreTop[i],b=PLAN.shoreTop[i+1];if(a[0]>900||b[0]<560)continue;const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z);for(let j=0;j<=Math.ceil(d/2.1);j++){let t=j/Math.ceil(d/2.1);box(0xe5e0d7,lerp(x,u,t),.54,lerp(z,v,t),.12,1.08,.12)}for(let j=0;j<4;j++)rod(j===2?0x9d5f4e:0xe3e0d7,[x,.2+j*.25,z],[u,.2+j*.25,v],.033)}
+ for(let i=0;i<PLAN.shoreTop.length-1;i++){const A=PLAN.shoreTop[i],B=PLAN.shoreTop[i+1];if(A[0]>900||B[0]<560)continue;const segments=A[0]<838&&B[0]>816?[[A,[816,shoreLineAt(PLAN.shoreTop,816)]],[[838,shoreLineAt(PLAN.shoreTop,838)],B]].filter(([a,b])=>b[0]>a[0]):[[A,B]];for(const [a,b] of segments){const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z);for(let j=0;j<=Math.ceil(d/2.1);j++){let t=j/Math.ceil(d/2.1);box(0xe5e0d7,lerp(x,u,t),.54,lerp(z,v,t),.12,1.08,.12)}for(let j=0;j<4;j++)rod(j===2?0x9d5f4e:0xe3e0d7,[x,.2+j*.25,z],[u,.2+j*.25,v],.033)}}
 }
 function sign(text,w=1024,h=160,bg='#eadebd',fg='#333536'){const el=document.createElement('canvas');el.width=w;el.height=h;const c=el.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='bold 92px Arial';c.fillText(text,w/2,h/2,w-28);const t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;return t}
 function facadeSign(text,x,y,z,yaw,w,h,bg,fg){const mat=new T.MeshBasicMaterial({map:sign(text,1024,160,bg,fg),side:T.DoubleSide});addMesh(new T.PlaneGeometry(w,h),mat,x,y,z,yaw)}
@@ -372,6 +406,15 @@ function buildHouse(a){
   const tx=dx/d,tz=dz/d,nx=side*tz,nz=-side*tx,yaw=-Math.atan2(tz,tx);if(d>longest.len)longest={len:d,x,z,u,v,nx,nz,yaw};
   if(a.type==='music'){musicFacadeEdge(a,i,{x,z,u,v,d,nx,nz,tx,tz,yaw});continue}
   if(a.id==='store'){storeFacadeEdge(a,i,{x,z,u,v,d,nx,nz,tx,tz,yaw});continue}
+  if(a.id==='job'&&i===2){
+   // In the 2021 aerial view the river elevation features a broad white center
+   // with rows of little square windows, flanked by glazed turquoise strips.
+   const part=(t,y,o,w,H,dep,c)=>box(c,lerp(x,u,t)+nx*o,y,lerp(z,v,t)+nz*o,w,H,dep,yaw);
+   part(.5,h*.5,.10,d,h,.21,0xe2e3dd);part(.5,h-.16,.25,d,.33,.45,0xf1eee5);
+   for(let side of [-1,1])for(let j=0;j<2;j++){let t=.5+side*(.33+j*.075);for(let y=1.30;y<h-.65;y+=2.35){part(t,y,.24,d*.072,2.11,.15,[0x518c9b,0x48818c][j]);part(t,y+1.05,.31,d*.077,.055,.05,0xbacbcb)}}
+   for(let i=0;i<4;i++)for(let row=0;row<5;row++){let t=.34+i*.105,y=3.1+row*1.73;part(t,y,.26,.50,.62,.10,0x4b6770);part(t,y+.02,.30,.39,.51,.08,0x41626f)}
+   part(.50,.90,.32,1.7,1.72,.11,0x64808a);continue;
+  }
   box(0x685e51,(x+u)/2+nx*.04,.22,(z+v)/2+nz*.04,d,.44,.22,yaw);
   box(a.wall,(x+u)/2+nx*.07,h-.28,(z+v)/2+nz*.07,d,.48,.30,yaw);
   box(a.roof,(x+u)/2+nx*.05,h+.03,(z+v)/2+nz*.05,d,.24,.48,yaw);
@@ -382,6 +425,11 @@ function buildHouse(a){
     else{const tint=[0x4b656c,0x5c777d,0x50616b,0x697c82][(j+i)%4];box(0xe1d8bd,cx+nx*.11,y,cz+nz*.11,paneW+.19,2.05,.18,yaw);box(tint,cx+nx*.23,y,cz+nz*.23,paneW,1.83,.09,yaw);box(0xb5b7ae,cx+nx*.30,y,cz+nz*.30,.045,1.83,.055,yaw);box(0xc9cabf,cx+nx*.30,y+.22,cz+nz*.30,paneW,.055,.065,yaw);box(0xcfc6ad,cx+nx*.28,y-1.02,cz+nz*.28,paneW+.2,.10,.27,yaw)}
    }
   }
+ }
+ if(a.id==='job'){const [x,z]=M([863,349]);box(0xe9e8df,x,h+.16,z,8.0,.31,8.8,axisAngle);box(0x929d9e,x,h+.63,z,4.2,.65,3.4,axisAngle)}
+ if(a.id==='sportMain'){
+  hipRoof({p:[[394,565],[439,544],[478,644],[436,663]],h:a.h,roof:a.roof});
+  hipRoof({p:[[447,565],[584,503],[601,545],[465,610]],h:a.h,roof:a.roof});
  }
  if(a.type==='glass'){
   // The entrance faces the park. The projecting glazed center and upper wings are based on the 2020 facade.
@@ -474,9 +522,37 @@ function playPark(){
  for(let j=0;j<3;j++){const p=[398+j*6.0,307-j*29], [x,z]=M(p);blockHeart(x,z,axisAngle);for(let k=0;k<25;k++){const a=rand()*TAU,r=rand()*1.35;ball(0x466b37,x+Math.cos(a)*r,.24,z+Math.sin(a)*r,.17,.24,.17);ball([0xa52b42,0xc94d54,0xe49e9d][k%3],x+Math.cos(a)*r,.48,z+Math.sin(a)*r,.065,.06,.065)}}
 }
 function blockHeart(x,z,yaw){let pts=[];for(let i=0;i<=64;i++){const t=i/64*TAU,a=16*Math.pow(Math.sin(t),3)/10,b=(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/10;pts.push(new T.Vector3(x+a*Math.cos(yaw),1.68+b,z-a*Math.sin(yaw)))}const curve=new T.CatmullRomCurve3(pts);addMesh(new T.TubeGeometry(curve,70,.047,7),colored(0xb12d36));box(0xc3b5a2,x,.10,z,3.2,.20,.65,yaw)}
-function ruinMass(p,w,h,d,y=-4.7){let [x,z]=M(p),geo=new T.BoxGeometry(w,h,d,Math.ceil(w),Math.ceil(h),Math.ceil(d)),pos=geo.attributes.position,uv=geo.attributes.uv;for(let j=0;j<pos.count;j++){let a=pos.getX(j),b=pos.getY(j),c=pos.getZ(j),n=Math.sin(a*4.1+b*2.5+c*5.5);pos.setXYZ(j,a+n*.12,b+n*.13,c+n*.21);uv.setXY(j,uv.getX(j)*w/2.2,uv.getY(j)*h/1.8)}geo.computeVertexNormals();return addMesh(geo,surfaceMat('earth',0xa89478),x,y,z,axisAngle)}
-function historicRuin(){for(const a of [[655,555,9,4.4,4.0],[677,542,8.5,4.1,4.9],[697,530,5,3.9,3.5],[715,520,9,4.5,4.0],[735,508,5.8,3.8,3.8]])ruinMass([a[0],a[1]],a[2],a[3],a[4]);for(const p of [[667,548],[706,525],[726,513]]){ruinMass(p,4.4,.85,3.8,-2.55);const [x,z]=M(p);box(0x302c26,x,-5.15,z,3.7,2.8,.21,axisAngle)}for(let i=0;i<35;i++){const p=[650+rand()*92,573-rand()*3-(i/35)*49],[x,z]=M(p);ball([0x8c806b,0x9e8e79,0xb0a18b][i%3],x,-6.92,z,.35+rand()*.46,.2+rand()*.25,.38+rand()*.43)}
- for(let i=0;i<25;i++){const a=[817+i*.51,433+i*.98],[x,z]=M(a);box(0xb1a18c,x,-.17-i*.276,z,5.4,.33,.64,axisAngle+PI/2)}}
+function historicRuin(){
+ // Surviving pale bank structures in the July 2021 aerial photograph. The old
+ // fortress walls were submerged; these are the visible bank structures, not an invented fortress.
+ let seed=9287;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const masonry=proceduralTexture(512,512,(q,w,h)=>{q.fillStyle='#9d8970';q.fillRect(0,0,w,h);
+  for(let row=0;row<13;row++){let x=-40-rnd()*30;while(x<w){let width=24+rnd()*51,y=row*39.4+2+rnd()*4;const color=['#d4c6aa','#c4b59a','#b6a58b','#dacbb0','#cfc1a7'][Math.floor(rnd()*5)];q.fillStyle=color;q.beginPath();q.moveTo(x+2,y+3);q.lineTo(x+width-3,y);q.lineTo(x+width,y+30+rnd()*4);q.lineTo(x+4,y+34);q.closePath();q.fill();q.fillStyle='#fcf0d438';q.fillRect(x+5,y+3,width-10,2);x+=width+3}}
+  for(let i=0;i<11000;i++){q.fillStyle=i%2?'#5549361f':'#eee2cc30';q.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*3)}});
+ const mat=new T.MeshLambertMaterial({map:masonry,color:0xffffff,side:T.DoubleSide});
+ function mass(u,w,h,depth,y,offset=0){
+  const p=bankAt(u,.93);p.z+=offset;const geo=new T.BoxGeometry(w,h,depth,Math.max(2,Math.ceil(w*1.2)),Math.ceil(h*1.3),Math.ceil(depth));
+  const ap=geo.attributes.position,av=geo.attributes.uv;for(let i=0;i<ap.count;i++){let a=ap.getX(i),b=ap.getY(i),c=ap.getZ(i),n=Math.sin(a*7.8+b*5.9+c*3.7+u);ap.setXYZ(i,a+n*.11,b+n*.10,c+n*.12);av.setXY(i,av.getX(i)*w/3.4,av.getY(i)*h/2.8)}geo.computeVertexNormals();
+  return addMesh(geo,mat,p.x,y,p.z,axisAngle);
+ }
+ // Main lower blocks, alternating short connecting walls with taller piers.
+ const sections=[[671,5.6,2.7,4.2],[688,3.6,3.55,4.8],[703,5.2,2.55,3.6],[718,3.8,3.2,4.6],[733,6.1,2.55,4.1],[750,4.2,3.35,4.8],[766,5.3,2.2,3.7],[782,4.6,2.8,4.0]];
+ for(let j=1;j<sections.length;j++){let a=sections[j-1],b=sections[j],u=(a[0]+b[0])*.5,w=(b[0]-a[0])*S*.97;mass(u,w,1.45,3.5,-6.43,.53)}
+ for(const [u,w,h,d] of sections){const y=-7.15+h*.5;mass(u,w,h,d,y,.65);
+  if(h>3){const loc=bankAt(u,.93),ox=loc.x+Math.sin(axisAngle)*(d*.55)+Math.sin(axisAngle)*.30,oz=loc.z+Math.cos(axisAngle)*(d*.55)+.65;
+   // Seaward two narrow dark recesses; render on the exposed face, no passage into the bank.
+   for(let v of [-.65,.65])box(0x5d5142,ox+Math.cos(axisAngle)*v,-7.15+h*.67,oz-Math.sin(axisAngle)*v,.42,1.25,.12,axisAngle);
+  }
+ }
+ const stoneGeo=new T.DodecahedronGeometry(1,0);
+ for(let i=0;i<115;i++){let u=661+rnd()*132,t=.89+rnd()*.11,p=bankAt(u,t),size=.15+rnd()*.48;staticPiece(stoneGeo,[0xbdb19c,0xd0c1a8,0x988b78][i%3],p.x,p.y+size*.19,p.z+1.7*rnd(),size*1.3,size*.5,size*.8,rnd()*PI,rnd()*.4,0)}
+ // Wide stone/concrete stairs along the east edge of the park, alongside the civic building.
+ const start=bankAt(827,0),end=bankAt(858,1),dx=end.x-start.x,dz=end.z-start.z,l=Math.hypot(dx,dz),stepAngle=-Math.atan2(dz,dx)+PI/2;
+ for(let j=0;j<31;j++){let t=(j+.5)/31,u=lerp(827,858,t),p=bankAt(u,t),y=Math.max(p.y,bankAt(u-8,t).y,bankAt(u+8,t).y)+.12;box(0xb9afa0,p.x,y-.10,p.z,7.3,.28,l/31+.24,stepAngle);box(0xc7bfb1,p.x,y+.045,p.z,7.34,.07,.09,stepAngle)}
+ for(let side of [-1,1]){const nX=dz/l*side*3.78,nZ=-dx/l*side*3.78;for(let j=0;j<15;j++){let a=j/15,b=(j+1)/15,t=(a+b)/2,p=bankAt(lerp(827,858,t),t),x=p.x+nX,z=p.z+nZ;box(0xbab0a2,x,p.y+.36,z,.37,.48,l/15+.29,stepAngle)}}
+ for(let k=0;k<175;k++)rand(); // stable earlier vegetation positions
+}
+
 const treeList=[];
 function inAnyBuilding(p){return PLAN.buildings.some(b=>pointIn(p,b.p)||b.p.some((a,i)=>minSeg(p,a,b.p[(i+1)%b.p.length])<5))}
 function addTree(p,s=8+rand()*5){if(treeList.some(t=>Math.hypot(t.p[0]-p[0],t.p[1]-p[1])<11)||inAnyBuilding(p)||isPaved(p,1.0))return;treeList.push({p,s,type:rand()<.17?1:rand()<.25?2:0});collisions.push({circle:p,r:.23})}
@@ -633,7 +709,7 @@ function cameraUpdate(){
  }
  if(state.cam===1){camera.position.copy(p).add(new T.Vector3(0,.66,0)).addScaledVector(d,.25);camera.lookAt(p.clone().addScaledVector(d,12).add(new T.Vector3(0,.75+Math.tan(state.pitch)*12,0)))}
  else if(state.cam===2){camera.position.copy(p).add(new T.Vector3(0,27,18));camera.lookAt(p)}
- else if(state.cam===3){const u=UV(state.x,state.z);if(u[1]>420&&u[0]>560){const a=M([795,650]);camera.position.set(a[0],4,a[1]);const q=M([704,446]);camera.lookAt(q[0],0,q[1])}else{camera.position.copy(p).add(new T.Vector3(15,13,18));camera.lookAt(p)}}
+ else if(state.cam===3){const u=UV(state.x,state.z);if(u[1]>420&&u[0]>560){const a=M([795,650]);camera.position.set(a[0],19,a[1]);const q=M([704,415]);camera.lookAt(q[0],-1,q[1])}else{camera.position.copy(p).add(new T.Vector3(15,13,18));camera.lookAt(p)}}
  else{const dist=state.ride===4?3.45:4.75;camera.position.copy(p).addScaledVector(d,-dist).add(new T.Vector3(0,1.48+state.pitch*2,0));camera.lookAt(p.clone().addScaledVector(d,3.1).add(new T.Vector3(0,.15+state.pitch,0)))}
  return camera
 }
