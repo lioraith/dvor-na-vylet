@@ -205,7 +205,7 @@ const PLAN={
  ],
  buildings:[
  {id:'culture',name:'Будинок культури',h:9.4,wall:0xe0cfaa,roof:0x7b7771,p:[[584,216],[641,191],[638,176],[666,161],[705,238],[669,255],[661,238],[606,266]],type:'classic'},
- {id:'store',name:'Універмаг',h:10.2,wall:0xbebdb5,roof:0x777579,p:[[414,89],[474,56],[632,-29],[645,-5],[487,80],[427,113]],type:'shops'},
+ {id:'store',name:'Універмаг',h:10.2,wall:0xbebdb5,roof:0x777579,p:[[432,93],[477,69],[625,-12],[640,16],[492,97],[447,121]],type:'shops'},
 
  {id:'newspaper',h:3.6,wall:0xdfddd2,roof:0xa29b88,p:[[638,100],[661,88],[686,134],[663,147]]},
  {id:'music',name:'Музична школа',h:5.9,wall:0xe3a064,roof:0x754843,p:[[702,196],[726,183],[767,257],[727,278],[702,232]],type:'music'},
@@ -224,7 +224,7 @@ const PLAN={
  {id:'shopWest4',h:4.3,wall:0xd7bea0,roof:0x756456,p:[[70,189],[93,177],[119,207],[95,221]]},
  {id:'northRight1',h:6,wall:0xdccab5,roof:0x75695f,p:[[710,7],[749,-15],[786,61],[747,82]]},
  {id:'northLeft1',name:'Адміністрація',type:'civic',h:10.46,wall:0xd1bfa7,roof:0x979491,p:[[154,18],[221,-17],[201,-55],[134,-20]]},
- {id:'storeAnnex',type:'annex',h:7.75,wall:0xc6c3bc,roof:0x848481,p:[[436,109],[478,86],[492,111],[450,134]]},
+ {id:'storeAnnex',type:'annex',h:7.75,wall:0xc6c3bc,roof:0x848481,p:[[447.2,121.3],[492.2,97.3],[497.5,107.1],[452.5,131.1]]},
  {id:'northLeft2',h:7,wall:0xccc3ae,roof:0x726c64,p:[[235,-22],[292,-51],[274,-85],[217,-56]]},
  {id:'northCenter1',h:6,wall:0xd2c0a4,roof:0x7c6f61,p:[[340,-65],[422,-108],[434,-84],[353,-41]]},
  {id:'northCenter2',h:5.5,wall:0xd8c8b4,roof:0x737176,p:[[386,0],[427,-22],[443,8],[401,30]]},
@@ -264,7 +264,7 @@ for(let f of [-1,1])PLAN.paths.push({type:'parkPaver',w:2.9,p:[hp(0,f*3.0),hp(1,
 // Additional visible roof outlines digitized directly from the supplied satellite image. Unnamed because historical facade IDs are not verified.
 PLAN.buildings.push({id:'cultureHall',h:8.7,wall:0xd2c9b9,roof:0x636973,confidence:'roof-outline only',p:[[553.0,136.8],[586.4,124.5],[610.7,173.8],[572.7,197.6]]});
 PLAN.buildings.push({id:'cultureLink',h:5.2,wall:0xe1d0b7,roof:0x77736c,confidence:'roof-outline only',p:[[524.1,164.3],[552.9,137],[572.4,197.6],[545.4,210]]});
-PLAN.buildings.push({id:'courtyardAnnex',h:5.5,wall:0xded0bb,roof:0x777773,confidence:'roof-outline only',p:[[487.7,96.3],[533.3,67.6],[553.0,106.7],[510.5,135.5]]});
+PLAN.buildings.push({id:'courtyardAnnex',h:5.5,wall:0xded0bb,roof:0x777773,confidence:'roof-outline only',p:[[493,97.1],[536,73.6],[553.0,106.7],[510.5,135.5]]});
 PLAN.buildings.push({id:'smallAnnex',h:4.4,wall:0xd8c1aa,roof:0xb47155,confidence:'roof-outline only',p:[[669.9,199.1],[688.1,191.3],[704.8,242.0],[682.0,261.3]]});
 PLAN.buildings.push({id:'northCourtBlock',h:5.2,wall:0xd6c2a9,roof:0x736e68,confidence:'roof-outline only',p:[[383.0,-91.0],[419.4,-113.3],[454.3,-43.6],[417.9,-23.0]]});
 PLAN.buildings.push({id:'northCourtBlock2',h:6.2,wall:0xd1c2b0,roof:0x827164,confidence:'roof-outline only',p:[[465.0,-108.5],[492.3,-124.3],[531.7,-52.8],[496.8,-37.2]]});
@@ -1309,7 +1309,7 @@ for(const l of PLAN.paths){
  if(l.p[0][0]===236)l.p=[[237,30],[362,69]];
 }
 const widePoint=PLAN.points.find(p=>p.id==='store');
-widePoint.p=[396,53];widePoint.target=[439,82];
+widePoint.p=[396,53];widePoint.target=[441,104];
 const squareView=PLAN.points.find(a=>a.id==='square');
 squareView.p=[293,178];squareView.target=[241,81];
 // The exposed bank is several metres above the old water level. The inland rise
@@ -1332,18 +1332,21 @@ function shapeDistrict(){
 const descentAngle=Math.atan2(54,94);
 
 const shopOutline=PLAN.buildings.find(b=>b.id==='store').p;
-const shopCurb=[[408.1,83.8],[470,50.1],[627.2,-38.9]];
+const shopCurb=[[410,86],[470,52],[615,-30]];
 const walkByShop=[...shopOutline.slice(0,3),...shopCurb.slice().reverse()];
-const shopEndWalk=[shopOutline[0],shopOutline[5],[417,119],[401.5,91.3],shopCurb[0]];
+const shopEndWalk=[shopOutline[0],shopOutline[5],[428,123],[409,91],shopCurb[0]];
 const stairPoint=(u,d)=>around([305,224],u,d,descentAngle);
  PLAN.paths[5].p=[[214,278],stairPoint(-31,4.08),stairPoint(0,4.08),stairPoint(31,4.08),[428,154]];
  PLAN.paths[5].w=4.45;
- const panels=[[[218,242],descentAngle+PI/2],[stairPoint(38,-11.4),descentAngle-PI/2]];
+ // Both decorated faces look uphill, parallel to the administration entrance.
+ const [adminA,adminB]=PLAN.buildings.find(b=>b.id==='northLeft1').p;
+ const panelYaw=PI+Math.atan2(adminA[1]-adminB[1],adminB[0]-adminA[0]);
+ const panels=[-23,23].map(u=>[stairPoint(u,-4.5),panelYaw]);
  const landingMask=parkRect(around([305,224],0,12.1,descentAngle),35,13,descentAngle);
 const squareLink=parkRect([294,199],17.2,24.4,descentAngle);
 
 PLAN.points.push({id:'descent',name:'Спуск в старый парк',p:[284,180],target:[305,224]});
-PLAN.points.push({id:'verse',name:'Заповіт',p:around([218,242],0,13,descentAngle+PI/2),target:[218,242]},
+PLAN.points.push({id:'verse',name:'Заповіт',p:around(panels[0][0],0,13,panelYaw),target:panels[0][0]},
  {id:'memorial',name:'Мемориальная площадка',p:around([305,224],1,3,descentAngle),target:around([305,224],1,15.4,descentAngle)});
 function buildCrossing(){
  landmarkPaving.push(walkByShop,shopEndWalk,squareLink);
@@ -1358,7 +1361,7 @@ function buildCrossing(){
   }
  };
  edge(shopCurb[0],shopCurb[1]);edge(shopCurb[1],shopCurb[2]);
- edge([417,119],[401.5,91.3]);edge([401.5,91.3],shopCurb[0]);
+ edge([428,123],[409,91]);edge([409,91],shopCurb[0]);
  for(let i=0;i<2;i++){
   let A=shopOutline[i],B=shopOutline[i+1],a=-Math.atan2(B[1]-A[1],B[0]-A[0]);
   for(const t of [.22,.74]){
@@ -2728,19 +2731,22 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 // Shared landmarks open on foot at eye level. Unknown fragments leave the menu alone.
 function openLandmark(){
  const hash=window.location?.hash;
- const preview={'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
+ const preview={'#stelae':['square',null],'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
  const i=PLAN.points.findIndex(p=>preview?p.id===preview[0]:'#'+p.id===hash);
  if(i<0)return;
  const name=PLAN.points[i].id;
  changeRide(4);weatherLook(name==='fountain'||name==='hearts');selectSpot(i);
  resetLens(1);
- if(preview){
+ if(hash==='#stelae'){
+  [state.x,state.z]=safeSpot(stairPoint(0,-39.2));
+  state.yaw=descentAngle;resetMotion();resetLens(1);lens.zoom=1.33;
+ }else if(preview){
   const f=preview[1],p=f?around(f.p,0,-4.1,f.a):around(panels[1][0],0,13,panels[1][1]);
   [state.x,state.z]=safeSpot(p);state.yaw=f?f.a:panels[1][1]+PI;
   resetMotion();resetLens(1);state.pitch=f?-.275:.045
  }
  if(name==='store')state.pitch=.175;
- if(name==='square')state.pitch=.05;
+ if(name==='square')state.pitch=hash==='#stelae'?-.036:.05;
  $('view').focus();
 }
 makeWorld().then(()=>{bind();openLandmark();window.addEventListener('hashchange',openLandmark);$('loading').hidden=true;requestAnimationFrame(frame)}).catch(e=>{$('loading').textContent='Ошибка запуска: '+e.message;console.error(e)});
