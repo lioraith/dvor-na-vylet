@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Берислав • Лето 2021 · Парк у Днепра</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><!-- Terrain derived from Mapzen Terrain Tiles and modified Copernicus DEM data. © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. --><title>Берислав • Лето 2021 · Парк у Днепра</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182829;font-family:Inter,Arial,sans-serif;color:#fff}button{font:inherit;cursor:pointer;border:1px solid #ffffff25;color:#fcf6e5;background:#20343ce8;border-radius:9px;padding:11px 15px;font-weight:700;touch-action:none}button:hover,button.active{background:#d8e66b;color:#17272b}button:focus-visible{outline:3px solid #e9ecac}[hidden]{display:none!important}
 #view{position:fixed;inset:0;width:100%;height:100%;outline:none}#loading{position:fixed;inset:0;background:#182829;display:grid;place-content:center;font-size:clamp(22px,4vw,50px);font-weight:900;z-index:20}
 .overlay{position:fixed;inset:0;display:grid;place-content:center;background:#10202eaa;backdrop-filter:blur(4px);padding:15px;z-index:5}.panel{max-width:680px;width:min(680px,95vw);max-height:95vh;overflow:auto;background:#14282de8;border:1px solid #d8dedd38;border-radius:22px;padding:24px;box-shadow:0 16px 70px #0008}.hero{letter-spacing:.08em;color:#d7e96a;font-weight:900;font-size:clamp(30px,6vw,59px);line-height:1.04;margin:7px 0 5px}.muted{color:#b8c6c5;font-size:14px;line-height:1.45}.small{font-size:11px;color:#c7ceca}h2{margin:10px 0 8px;font-size:22px}.pick{display:flex;gap:7px;flex-wrap:wrap}.pick button{flex:1;white-space:nowrap;padding:10px 8px}.pick span{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 7px;border:2px solid #f2e3c4}.main{background:#dce76c;color:#17272b;width:100%;padding:15px;font-size:20px;margin-top:16px;letter-spacing:.04em}.header{display:flex;gap:7px;flex-wrap:wrap;position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;z-index:3;align-items:center}.profile{display:flex;gap:7px;align-items:center;margin-left:auto;color:#fff1c8;text-shadow:0 1px 3px #000;font-weight:800}.stats{position:fixed;top:65px;left:15px;color:#fff;text-shadow:0 2px 4px #000;font-weight:800;z-index:3}.mini{position:fixed;top:107px;left:12px;width:165px;height:165px;border:2px solid #142329;border-radius:12px;background:#263b3d;z-index:3;box-shadow:0 2px 12px #0006}.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);background:#13272de9;padding:12px 20px;border:1px solid #dce76c90;color:#e8efb5;font-size:21px;font-weight:800;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:4;border-radius:12px;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}#places{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}#places button{font-size:13px}
@@ -564,7 +564,7 @@ function bankAt(u,t){
  const wav=Math.sin(u*.096)*.35+Math.sin(u*.029+1.2)*.67+Math.sin(u*.359+2)*.17;
  // Irregular upper strata and lower ledges; the mapped endpoints do not move.
  const z=lerp(a,b,t)+Math.sin(t*PI)*(wav*2.3+Math.sin(u*.17+t*16)*1.3);
- const y=-7.42*t-t*landHeight(X(u),Z(z))+Math.sin(t*PI)*(wav*.48+.32*Math.sin(t*TAU*1.9+u*.065));
+ const y=(lakeY-.12)*t-t*landHeight(X(u),Z(z))+Math.sin(t*PI)*(wav*.48+.32*Math.sin(t*TAU*1.9+u*.065));
  return new T.Vector3(X(u),y,Z(z));
 }
 function buildShoreSlope(){
@@ -642,7 +642,7 @@ function buildTerrain(){
 
 
 
- }`});window.wave=wave;const water=addMesh(riverG,wave,140,-7.3,390);water.rotation.x=-PI/2;
+ }`});window.wave=wave;const water=addMesh(riverG,wave,140,lakeY,390);water.rotation.x=-PI/2;
  for(const a of PLAN.plots){const mat=a.id==='oldPark'||a.id==='lower'||a.id==='tennis'||a.id==='court2'?surfaceMat('grass',a.id==='oldPark'?0xc0c5a3:a.id==='lower'?0xdbe3bf:0xd0d5b9):surfaceMat('paving',a.color);flatPoly(a.p,-.014,mat,3.8)}
  for(const a of PLAN.lawns){flatPoly(a,.024,surfaceMat('grass',0xd9dfb8),4);curb(a,.13,0xe0dacc,.18)}
  for(const a of PLAN.streets){road(a.p,a.w+2,surfaceMat('paving',0xb7b4aa),.003);road(a.p,a.w,surfaceMat('asphalt',0xc4c1bc),.031)}
@@ -1119,15 +1119,15 @@ function historicRuin(){
  function mass(u,w,h,depth,y,offset=0){
   const p=bankAt(u,.93);p.z+=offset;const geo=new T.BoxGeometry(w,h,depth,Math.max(2,Math.ceil(w*1.2)),Math.ceil(h*1.3),Math.ceil(depth));
   const ap=geo.attributes.position,av=geo.attributes.uv;for(let i=0;i<ap.count;i++){let a=ap.getX(i),b=ap.getY(i),c=ap.getZ(i),n=Math.sin(a*7.8+b*5.9+c*3.7+u);ap.setXYZ(i,a+n*.11,b+n*.10,c+n*.12);av.setXY(i,av.getX(i)*w/3.4,av.getY(i)*h/2.8)}geo.computeVertexNormals();
-  return addMesh(geo,mat,p.x,y,p.z,axisAngle);
+  return addMesh(geo,mat,p.x,y-landHeight(p.x,p.z),p.z,axisAngle);
  }
  // Main lower blocks, alternating short connecting walls with taller piers.
  const sections=[[671,5.6,2.7,4.2],[688,3.6,3.55,4.8],[703,5.2,2.55,3.6],[718,3.8,3.2,4.6],[733,6.1,2.55,4.1],[750,4.2,3.35,4.8],[766,5.3,2.2,3.7],[782,4.6,2.8,4.0]];
- for(let j=1;j<sections.length;j++){let a=sections[j-1],b=sections[j],u=(a[0]+b[0])*.5,w=(b[0]-a[0])*S*.97;mass(u,w,1.45,3.5,-6.43,.53)}
- for(const [u,w,h,d] of sections){const y=-7.15+h*.5;mass(u,w,h,d,y,.65);
+ for(let j=1;j<sections.length;j++){let a=sections[j-1],b=sections[j],u=(a[0]+b[0])*.5,w=(b[0]-a[0])*S*.97;mass(u,w,1.45,3.5,lakeY+.87,.53)}
+ for(const [u,w,h,d] of sections){const y=lakeY+.15+h*.5;mass(u,w,h,d,y,.65);
   if(h>3){const loc=bankAt(u,.93),ox=loc.x+Math.sin(axisAngle)*(d*.55)+Math.sin(axisAngle)*.30,oz=loc.z+Math.cos(axisAngle)*(d*.55)+.65;
    // Seaward two narrow dark recesses; render on the exposed face, no passage into the bank.
-   for(let v of [-.65,.65])box(0x5d5142,ox+Math.cos(axisAngle)*v,-7.15+h*.67,oz-Math.sin(axisAngle)*v,.42,1.25,.12,axisAngle);
+   for(let v of [-.65,.65])box(0x5d5142,ox+Math.cos(axisAngle)*v,lakeY+.15+h*.67-landHeight(ox,oz),oz-Math.sin(axisAngle)*v,.42,1.25,.12,axisAngle);
   }
  }
  const stoneGeo=new T.DodecahedronGeometry(1,0);
@@ -1314,7 +1314,8 @@ const squareView=PLAN.points.find(a=>a.id==='square');
 squareView.p=[293,178];squareView.target=[241,81];
 // The exposed bank is several metres above the old water level. The inland rise
 // is an estimate. Keeping a single grade lets roads and facades meet cleanly.
-const gradeX=-.006,gradeZ=-.0105;
+// Derived from Copernicus DEM and Mapzen. See fit-terrain.cjs and Рельеф.md.
+const gradeX=-0.012929087843452286,gradeZ=-0.03314756797389395,lakeY=-11.53923763211525;
 const landHeight=(x,z)=>gradeX*(x-X(723))+gradeZ*(z-Z(505))+terraceHeight(x,z);
 function shapeDistrict(){
  const grade=new T.Group();
@@ -2046,7 +2047,7 @@ function lightPark(){
   c.fillStyle='#53635d';c.fillRect(0,41,w,23);
   for(let i=0;i<w;i++){let s=5+3*Math.sin(i*.014)+noise01()*6;c.fillRect(i,42-s,1,s)}
  });bank.repeat.x=5;
- const edge=addMesh(new T.CylinderGeometry(590,590,15,120,1,true),new T.MeshBasicMaterial({map:bank,alphaTest:.49,side:T.BackSide,fog:false,color:0xdce2e8,transparent:true,opacity:.55}),0,-4.3,0);
+ const edge=addMesh(new T.CylinderGeometry(590,590,15,120,1,true),new T.MeshBasicMaterial({map:bank,alphaTest:.49,side:T.BackSide,fog:false,color:0xdce2e8,transparent:true,opacity:.55}),0,lakeY+3,0);
  edge.name='horizon';edge.renderOrder=4;
 }
 function setWeather(cloud){
