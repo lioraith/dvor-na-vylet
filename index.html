@@ -1460,7 +1460,50 @@ function buildCrossing(){
 
 
 // The street and park differ in elevation. Local rise inferred from eight visible risers.
+// Local stair dimensions are estimates pending a close side view.
+const shortFlights=[];
+function addFlight(p,a,w,n,run){
+ const [x,z]=M(p);
+ shortFlights.push({p,a,w,n,run,x,z,c:Math.cos(a),s:Math.sin(a),depth:n*.42,h:n*.115})
+}
+for(const side of [-1,1])addFlight(hp(.031,side*3.24),-Math.atan2(hdx,-hdy),2.98,2,9.8);
+addFlight([622+39*.74,287+50*.74],Math.atan2(39,50),3.18,3,13.6);
+function shortHeight(x,z,clearance=false){
+ for(const f of shortFlights){
+  const dx=x-f.x,dz=z-f.z;
+  if(Math.abs(dx)>16||Math.abs(dz)>16)continue;
+  const u=Math.abs(dx*f.c-dz*f.s),d=dx*f.s+dz*f.c;
+  if(u>f.w/2+.33||d>f.depth+.18||d< -f.run)continue;
+  if(clearance)return .060*clamp((f.depth+.18-d)*4,0,1)*clamp((d+.18)*4,0,1)*clamp((f.w/2+.1-u)*4,0,1);
+  return f.h*clamp(1-d/f.depth,0,1)*clamp(1+d/f.run,0,1)*clamp((f.w/2+.33-u)/.33,0,1)
+ }
+ return 0
+}
+function smallStairways(){
+ for(const {w,p,a,n,h,run,depth} of shortFlights){
+  const pt=(u,d)=>M(around(p,u,d,a));
+  const v=[],uv=[],idx=[];
+  for(const d of [-run,0,depth])for(const u of [-w/2-.33,-w/2,w/2,w/2+.33]){
+   const [x,z]=pt(u,d);
+   v.push(x,.036+shortHeight(x,z),z);uv.push(u/3,d/3)
+  }
+  for(const k of [0,1,2,4,6])idx.push(k,k+4,k+1,k+1,k+4,k+5);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();addMesh(g,surfaceMat(n===2?'slab':'paving',0xd8d3c8));
+  for(let j=0;j<n;j++){
+   const d=(j+.5)*.42,y=.036+h-j*.115,[x,z]=pt(0,d);
+   box(0xb8b2a5,x,y-.061,z,w,.122,.421,a);
+   const [lx,lz]=pt(0,d+.186);
+   box(0xe2dfd1,lx,y-.012,lz,w+.007,.03,.05,a);
+   for(const side of [-1,1]){
+    const [bx,bz]=pt(side*(w/2+.057),d);
+    box(0xaaa69b,bx,(y+.08)/2,bz,.118,y+.08,.42,a)
+   }
+  }
+ }
+}
 function terraceHeight(x,z){
+ if(Math.abs(x-X(393))<26||Math.abs(x-X(651))<20)return shortHeight(x,z);
  const dx=x-X(305),dz=z-Z(224);
  if(Math.abs(dx)>42||Math.abs(dz)>42){
   const rx=x-X(newBasin[0]),rz=z-Z(newBasin[1]);
@@ -1475,7 +1518,7 @@ function terraceHeight(x,z){
 function rideClearance(x,z){
  const dx=x-X(305),dz=z-Z(224),c=Math.cos(descentAngle),s=Math.sin(descentAngle);
  const u=Math.abs(dx*c-dz*s),d=dx*s+dz*c;
- return .031+.073*clamp((9.25-u)*2,0,1)*clamp((1.96-Math.abs(d))*3,0,1)
+ return .031+shortHeight(x,z,true)+.073*clamp((9.25-u)*2,0,1)*clamp((1.96-Math.abs(d))*3,0,1)
 }
 // Estimated transition after the sign junction, eased back to the riverside paving.
 function riverCrown(u,d){
@@ -1499,7 +1542,7 @@ function makeRiverApproach(){
  g.setIndex(idx);g.computeVertexNormals();addMesh(g,surfaceMat('brick'))
 }
 function makeTerrace(){
- makeRiverApproach();
+ makeRiverApproach();smallStairways();
  for(const side of [-1,1]){
   const [x,z]=M(stairPoint(side*23.7,6.32));
   box(0xe7e3d7,x,.066,z,13.3,.142,.16,descentAngle);
@@ -1813,6 +1856,7 @@ function poolSurface(old){
  }`})
 }
 function buildOldWaterworks(p){
+ const rippleMat=new T.MeshBasicMaterial({color:0xc5e8e8,transparent:true,opacity:.29,depthWrite:false});
  const stone=surfaceMat('granite'),a=oldAngle;
  for(const [u,v,w,d,h] of oldPools){
   const q=around(p,u,v,a),[x,z]=M(q);
@@ -1831,6 +1875,23 @@ function buildOldWaterworks(p){
     const along=length*(j/Math.ceil(length/.89)-.5);
     const [x,z]=M(around(q,side?s*(w/2-.11):along,side?along:s*(d/2-.11),a));
     box(0x392f29,x,h+.077,z,.013,.009,.299,a+side*PI/2)
+   }
+  }
+  // Granite coping with narrow expansion joints and an inner blue tile stripe.
+  for(const side of [-1,1])for(let axis=0;axis<2;axis++){
+   const len=axis?d-.46:w+.07,segments=Math.ceil(len/.89);
+   for(let m=0;m<segments;m++){
+    const u=len*((m+.5)/segments-.5);
+    const [cx,cz]=M(around(q,axis?side*(w/2-.11):u,axis?u:side*(d/2-.11),a));
+    box([0x928780,0x887c76,0x94877c,0x897e79][(m+axis)%4],cx,h+.052,cz,len/segments-.012,.052,.292,a+axis*PI/2)
+   }
+  }
+  for(let k=-2;k<=2;k++){
+   const [fx,fz]=M(around(q,k*.23,0,a));
+   cyl(0x758185,fx,h-.137,fz,.038,.067);
+   for(let r of [.095,.172,.263]){
+    const ring=addMesh(new T.RingGeometry(r-.009,r,32),rippleMat,fx-.37,h-.115+.003*k,fz+.13);
+    ring.rotation.x=-PI/2
    }
   }
   const water=addMesh(new T.PlaneGeometry(w-.39,d-.39),poolSurface(true),x,h-.123,z);
@@ -2666,11 +2727,18 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 }
 // Shared landmarks open on foot at eye level. Unknown fragments leave the menu alone.
 function openLandmark(){
- const i=PLAN.points.findIndex(p=>'#'+p.id===window.location?.hash);
+ const hash=window.location?.hash;
+ const preview={'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
+ const i=PLAN.points.findIndex(p=>preview?p.id===preview[0]:'#'+p.id===hash);
  if(i<0)return;
  const name=PLAN.points[i].id;
  changeRide(4);weatherLook(name==='fountain'||name==='hearts');selectSpot(i);
  resetLens(1);
+ if(preview){
+  const f=preview[1],p=f?around(f.p,0,-4.1,f.a):around(panels[1][0],0,13,panels[1][1]);
+  [state.x,state.z]=safeSpot(p);state.yaw=f?f.a:panels[1][1]+PI;
+  resetMotion();resetLens(1);state.pitch=f?-.275:.045
+ }
  if(name==='store')state.pitch=.175;
  if(name==='square')state.pitch=.05;
  $('view').focus();
