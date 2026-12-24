@@ -335,17 +335,17 @@ landmarkPaving.push(drivePoly);
 PLAN.paths=PLAN.paths.filter(a=>a.type!=='parkPaver'&&a.p[0][0]!==803);
 function addWalk(w,...coords){PLAN.paths.push({w,type:'parkPaver',p:coords})}
 addWalk(5.0,approach(-.25),gate,newBasin);
-addWalk(3.4,newBasin,monument);
+addWalk(3.65,newBasin,parkAt(0,27.6));
 addWalk(3.9,parkAt(-34.4,0),newBasin,parkAt(34.2,0));
 addWalk(3.3,parkAt(34.2,-25.4),parkAt(34.2,0),[807,422]);
 addWalk(3.5,parkAt(-34.4,-26.1),parkAt(-34.4,0),[649,521]);
 addWalk(4.7,parkAt(-34.4,-26.1),gate,parkAt(34.2,-25.4));
-addWalk(2.85,[715,442],signAnchor,parkAt(34.8,12.35));
+addWalk(2.85,parkAt(0,12.35),signAnchor,parkAt(34.8,12.35));
 addWalk(2.5,parkAt(-17,0),parkAt(-17,19.2),[724,464]);
 addWalk(2,parkAt(-17,0),parkAt(-17,-6.25));
 addWalk(2,parkAt(0,-10.43),parkAt(6.35,-10.43));
 for(let u of [11.78,20.25])addWalk(1.42,parkAt(u,-3.97),parkAt(u,0));
-addWalk(3.9,[647,520],monument,[813,431]);
+// The promenade is paved continuously by promenadeOutline.
 PLAN.paths.push({type:'courtWalk',w:8.56,p:[driveAt(0,24.75),driveAt(0,4.55)]});
 const fixPoint=(id,p,target)=>Object.assign(PLAN.points.find(q=>q.id===id),{p,target});
 fixPoint('job',driveAt(0,23.65),jobCenter);
@@ -1145,7 +1145,7 @@ function addTree(p,s=8+rand()*5){if(treeList.some(t=>Math.hypot(t.p[0]-p[0],t.p[
 function fillTrees(){for(const plot of PLAN.plots.filter(a=>['lower','oldPark','victory','forecourt'].includes(a.id))){let xs=plot.p.map(p=>p[0]),ys=plot.p.map(p=>p[1]);for(let k=0;k<350;k++){const p=[lerp(Math.min(...xs),Math.max(...xs),rand()),lerp(Math.min(...ys),Math.max(...ys),rand())];if(!pointIn(p,plot.p))continue;if(plot.id==='lower'||pointIn(p,oldPlaza)||pointIn(p,PLAN.heartBed)||PLAN.points.some(a=>minSeg(p,a.p,a.p)<7))continue;if(plot.id==='victory'||plot.id==='forecourt')continue;addTree(p,plot.id==='lower'?8+rand()*4:10+rand()*7)}}for(const p of [[625,480],[646,508],[675,514],[790,430],[814,418],[813,393],[784,376],[588,419],[664,362],[605,352],[687,276],[749,302],[436,160],[442,195],[555,328],[511,132],[477,153]])addTree(p,8+rand()*5);
  for(let i=treeList.length-1;i>=0;i--){
   const p=treeList[i].p;
-  if(!pointIn(p,landingMask))continue;
+  if(!pointIn(p,landingMask)&&!pointIn(p,parkRect(stairPoint(0,-16),27,39,descentAngle))&&!panels.some(([b,a])=>pointIn(p,parkRect(b,16,3,a))))continue;
   const c=collisions.findIndex(o=>o.circle===p);if(c>=0)collisions.splice(c,1);
   treeList.splice(i,1)
  }
@@ -1279,7 +1279,7 @@ PLAN.paths[1].p=[[279,306],[346,282],[359,305],hp(.22,-3.24)];
 PLAN.paths[2].p=[[279,306],[345,325],[371,321]];
 PLAN.paths[3].p=[[414,219],[457,314],[491,385],[406,342]];
 PLAN.paths[4].p=[[359,454],[491,385],[557,399]];
-PLAN.paths[5].p=[[214,278],[305,224],[428,154]];
+
 PLAN.paths[6].p=[[350,492],[359,454]];
 PLAN.paths[7].p=[[188,228],[282,174],[388,115]];
 PLAN.paths[8].p=[[388,115],[398,125],[418,156],[428,154]];
@@ -1335,12 +1335,16 @@ const shopOutline=PLAN.buildings.find(b=>b.id==='store').p;
 const shopCurb=[[408.1,83.8],[470,50.1],[627.2,-38.9]];
 const walkByShop=[...shopOutline.slice(0,3),...shopCurb.slice().reverse()];
 const shopEndWalk=[shopOutline[0],shopOutline[5],[417,119],[401.5,91.3],shopCurb[0]];
-const landingMask=parkRect(around([305,224],0,8,descentAngle),33.4,10.4,descentAngle);
+const stairPoint=(u,d)=>around([305,224],u,d,descentAngle);
+ PLAN.paths[5].p=[[214,278],stairPoint(-31,4.08),stairPoint(0,4.08),stairPoint(31,4.08),[428,154]];
+ PLAN.paths[5].w=4.45;
+ const panels=[[[218,242],descentAngle+PI/2],[stairPoint(38,-11.4),descentAngle-PI/2]];
+ const landingMask=parkRect(around([305,224],0,12.1,descentAngle),35,13,descentAngle);
 const squareLink=parkRect([294,199],17.2,24.4,descentAngle);
 
 PLAN.points.push({id:'descent',name:'Спуск в старый парк',p:[284,180],target:[305,224]});
 PLAN.points.push({id:'verse',name:'Заповіт',p:around([218,242],0,13,descentAngle+PI/2),target:[218,242]},
- {id:'memorial',name:'Мемориальная площадка',p:around([305,224],1,3,descentAngle),target:around([305,224],1,9.5,descentAngle)});
+ {id:'memorial',name:'Мемориальная площадка',p:around([305,224],1,3,descentAngle),target:around([305,224],1,15.4,descentAngle)});
 function buildCrossing(){
  landmarkPaving.push(walkByShop,shopEndWalk,squareLink);
  const pavement=surfaceMat('slab',0xd6cec1);
@@ -1379,21 +1383,23 @@ function buildCrossing(){
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   addMesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:tex}),x,y,z,a)
  }
- // 2019 walk, 01:52. The complete inscription sits on one freestanding panel.
- const board=[218,242],face=descentAngle+PI/2;
+ // 2019 walk 01:52. Only one inscription is documented.
  function art(p,yaw,u,y,out,w,h,W,H,paint){
   const [x,z]=M(around(p,u,out,yaw)),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const g=cv.getContext('2d');paint(g);
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   addMesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:t}),x,y,z,yaw)
  }
+ for(const [board,face] of panels){
  prop('verse',board,face,.039);
  collisions.push({poly:parkRect(board,14.7,.91,face)});
  art(board,face,.71,2.404,.132,12.36,2.1,2048,350,g=>{
   g.fillStyle='#ebe4d4';g.fillRect(0,0,2048,350);
   g.textBaseline='middle';g.font='bold 143px Georgia';
+  if(board===panels[0][0]){
   g.fillStyle='#375875';g.fillText('…І МЕНЕ В СІМ’Ї ВЕЛИКІЙ, В СІМ’Ї ВОЛЬНІЙ, НОВІЙ,',18,91,1877);
   g.fillStyle='#874a43';g.fillText('НЕ ЗАБУДЬТЕ ПОМ’ЯНУТИ НЕЗЛИМ, ТИХИМ СЛОВОМ.',18,258,1880);
+  }
   g.fillStyle='#574a3b55';for(let i=1;i<5;i++)g.fillRect(i*410,0,3,350);
   for(let i=0;i<15;i++){g.fillStyle=i%4?'#466741':'#914653';g.beginPath();g.ellipse(1960+35*Math.sin(i*2),23+i*21,11,31,i%2?.46:-.56,0,TAU);g.fill()}
  });
@@ -1407,13 +1413,14 @@ function buildCrossing(){
   for(let j=0;j<13;j++){g.fillStyle=j%2?'#eee9d9':'#849a99';g.fillRect(j*26,552-41*Math.sin(j*1.31),25,90)}
   g.fillStyle='#508267';g.fillRect(0,578,320,62);g.fillStyle='#447890';g.fillRect(0,615,320,25)
  });
+ }
  const a=descentAngle+PI;
  const local=(u,d)=>around([305,224],u,d,descentAngle);
- const landing=parkRect(local(0,8),33,10,descentAngle);
+ const landing=parkRect(local(0,12.1),34,11.6,descentAngle);
  landmarkPaving.push(landing);flatPoly(landing,.041,surfaceMat('slab',0xd9d2c7),4.8);
  // Looking into the old park: split stone, dark engraved slab, then the smaller pale slab.
- const atom=local(2.6,9.5),memory=local(-.95,9.5),pale=local(-4.28,9.5);
- const wall=local(11,8.3);
+ const atom=local(3.9,15.4),memory=local(-.6,15.4),pale=local(-4.75,15.4);
+ const wall=local(11.85,14.8);
  for(const [id,p,k,w,d] of [['atom',atom,.595,1.94,1.08],['memory',memory,.91,1.42,.93],['relief',wall,1,8.51,.64]]){
   prop(id,p,a,.044,k);collisions.push({poly:parkRect(p,w,d,a)});shadeSpots.push([...M(p),w*.82,d*.94,a,.64])
  }
@@ -1455,16 +1462,52 @@ function buildCrossing(){
 // The street and park differ in elevation. Local rise inferred from eight visible risers.
 function terraceHeight(x,z){
  const dx=x-X(305),dz=z-Z(224);
- if(Math.abs(dx)>27||Math.abs(dz)>27)return 0;
+ if(Math.abs(dx)>42||Math.abs(dz)>42){
+  const rx=x-X(newBasin[0]),rz=z-Z(newBasin[1]);
+  if(Math.abs(rx)>28||Math.abs(rz)>28)return 0;
+  const c=Math.cos(parkYaw),s=Math.sin(parkYaw);
+  return riverCrown(rx*c-rz*s,rx*s+rz*c)
+ }
  const c=Math.cos(descentAngle),s=Math.sin(descentAngle);
  const u=Math.abs(dx*c-dz*s),v=dx*s+dz*c;
- return 1.04*clamp((13.25-u)/4,0,1)*clamp((v+21)/17,0,1)*clamp((1.72-v)/3.44,0,1)
+ return 1.04*clamp((13.25-u)/4,0,1)*clamp((v+36)/32,0,1)*clamp((1.72-v)/3.44,0,1)
+}
+function rideClearance(x,z){
+ const dx=x-X(305),dz=z-Z(224),c=Math.cos(descentAngle),s=Math.sin(descentAngle);
+ const u=Math.abs(dx*c-dz*s),d=dx*s+dz*c;
+ return .031+.073*clamp((9.25-u)*2,0,1)*clamp((1.96-Math.abs(d))*3,0,1)
+}
+// Estimated transition after the sign junction, eased back to the riverside paving.
+function riverCrown(u,d){
+ if(d<=14||d>=26||Math.abs(u)>=1.825)return 0;
+ return .074*Math.sin(PI*(d-14)/12)**2*clamp((1.825-Math.abs(u))/.43,0,1)
+}
+function makeRiverApproach(){
+ const vertices=[],coords=[],idx=[];
+ for(let j=0;j<=32;j++){
+  const d=14+12*j/32;
+  for(const [i,u] of [-1.825,-1.395,1.395,1.825].entries()){
+   const [x,z]=M(parkAt(u,d)),k=4*j+i;
+   vertices.push(x,.024+riverCrown(u,d),z);
+   coords.push(u/3.8,d/3.8);
+   if(i<3&&j<32)idx.push(k,k+4,k+1,k+1,k+4,k+5)
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(coords,2));
+ g.setIndex(idx);g.computeVertexNormals();addMesh(g,surfaceMat('brick'))
 }
 function makeTerrace(){
+ makeRiverApproach();
+ for(const side of [-1,1]){
+  const [x,z]=M(stairPoint(side*23.7,6.32));
+  box(0xe7e3d7,x,.066,z,13.3,.142,.16,descentAngle);
+ }
  const v=[],uv=[],tris=[],C=[305,224],a=descentAngle;
  for(let i=-53;i<=53;i++){
   for(let j=0;j<=46;j++){
-   let u=i*.25,d=j<34?-21+j*.5:j===34?-4:j===35?-1.72:-1.72+(j-35)*.344;
+   let u=i*.25,d=j<34?-36+j*32/34:j===34?-4:j===35?-1.72:-1.72+(j-35)*.344;
    const [x,z]=M(around(C,u,d,a));
    v.push(x,.039+terraceHeight(x,z),z);uv.push(u/4,d/4);
    if(i<53&&j<46&&(Math.abs(u+.125)>9.25||j<35)){
@@ -1587,8 +1630,8 @@ function advanceRide(dt){
  if(!air){
   rideSurface=groundKind(state.x,state.z);
   const roll=[0,.102,p[7],.32][rideSurface],grip=rideSurface===2?.7:1;
-  const turning=walk?p[4]:Math.min(.96+speed*.85,p[4],p[5]*grip/Math.max(1,speed));
-  const yawRate=-steer*turning*(v<0?-1:1);
+  const turning=walk?p[4]:Math.min(speed*1.22,p[4],p[5]*grip/Math.max(1,speed));
+  const yawRate=-steer*turning*(walk?1:Math.sign(v));
   state.yaw+=yawRate*dt;
   lean=approachValue(lean,walk?0:-Math.atan(v*yawRate/9.81)*.76,8,dt);
   const grade=(landHeight(state.x+.25*Math.sin(state.yaw),state.z+.25*Math.cos(state.yaw))-landHeight(state.x-.25*Math.sin(state.yaw),state.z-.25*Math.cos(state.yaw)))*2;
@@ -1596,7 +1639,7 @@ function advanceRide(dt){
   if(drive>=0||walk)heldBrake=0;
   if(drive*v<0){
    target=Math.sign(v)*Math.max(0,speed-p[3]*dt);
-   if(drive<0)heldBrake=.32;
+   if(drive<0&&!walk)heldBrake=.24;
   }else if(drive<0&&heldBrake>0){heldBrake-=dt;target=0}
   else{
    const resist=walk?0:p[2]+roll*(.72+.25*speed)+.012*speed*speed+.05*Math.abs(steer)*speed;
@@ -1607,7 +1650,7 @@ function advanceRide(dt){
     if(Math.abs(target)>top)target=drive*Math.max(top,speed-p[3]*dt)
    }else target=Math.sign(v)*Math.max(0,speed-(walk?p[2]:resist+Math.sign(v)*9.81*grade)*dt)
   }
-  state.v=target;
+  state.v=clamp(target,-p[0]*(walk?.77:.22),p[0]*1.1);
   if(keys.has(' ')&&!jumpKey)takeOff(false)
  }
  jumpKey=keys.has(' ');
@@ -1679,7 +1722,7 @@ function update(dt){
   while(bankedTime+1e-9>=tickStep){advanceRide(tickStep);bankedTime-=tickStep}
  }
  const y=landHeight(state.x,state.z);
- playerRoot.position.set(state.x,state.jump+y+.019,state.z);
+ playerRoot.position.set(state.x,state.jump+y+rideClearance(state.x,state.z),state.z);
  playerRoot.rotation.set(0,state.yaw,0,'YXZ');
  playerRoot.visible=state.cam!==1&&state.mode!=='map';
  animateRide(dt)
@@ -2300,8 +2343,11 @@ function animateRide(dt){
  const riding=state.mode!=='menu';
  const heading=playerRoot.rotation.y;
  const stunt=state.trick&&state.jump>0&&riding;
- playerRoot.rotation.x=-(gradeX*Math.sin(heading)+gradeZ*Math.cos(heading))-(riding?state.jump*state.jv*.097:0);
- playerRoot.rotation.z=(riding?lean:0)+gradeX*Math.cos(heading)-gradeZ*Math.sin(heading);
+ const sinH=Math.sin(heading),cosH=Math.cos(heading);
+ const slope=(sx,sz)=>Math.atan((landHeight(state.x+.53*sx,state.z+.53*sz)-landHeight(state.x-.53*sx,state.z-.53*sz))/1.06);
+ const grounded=riding?clamp(1-state.jump*3,0,1):0;
+ playerRoot.rotation.x=-grounded*slope(sinH,cosH)-(riding?state.jump*state.jv*.097:0);
+ playerRoot.rotation.z=(riding?lean:0)+grounded*clamp(slope(cosH,-sinH),-.14,.14);
  if(stunt){
   const pivot=new T.Vector3(0,state.ride<2?.85:.81,0);
   const center=pivot.clone().applyQuaternion(playerRoot.quaternion);
@@ -2361,7 +2407,7 @@ const lens={zoom:1,drag:false,wait:0,base:0,fromMap:false};
 const camNames=['За спиной','От первого лица','Обзор сверху','Панорама'];
 function resetLens(index=state.cam){
  state.cam=index;state.orbit=0;state.pitch=0;
- lens.zoom=1;lens.wait=0;lens.drag=false;lens.base=state.yaw;
+ lens.zoom=1;lens.wait=0;lens.drag=false;lens.base=state.yaw;lens.course=state.yaw;
  camLength=60;idleDirty=true;
  $('cameraBtn').textContent=['Камера','Глаза','Сверху','Обзор'][index]
 }
@@ -2432,6 +2478,7 @@ function followCamera(p,d){
  const close=clamp(1-dist/1.7,0,1);
  camera.position.copy(aim).addScaledVector(d,-dist);
  camera.position.y+=dist*Math.tan(angle)+close*.54;
+ camera.position.y=Math.max(camera.position.y,landHeight(camera.position.x,camera.position.z)+.36);
  const focus=aim.clone().addScaledVector(d,1.68);
  focus.y+=state.pitch*1.35+close*.54;
  camera.lookAt(focus);
@@ -2444,12 +2491,15 @@ function cameraUpdate(){
   const dt=Math.min(.075,renderStep);
   lens.wait=Math.max(0,lens.wait-dt);
   if(!lens.wait&&state.cam<2&&Math.abs(state.v)>.7){
-   state.orbit*=Math.exp(-dt*4);state.pitch*=Math.exp(-dt*2.5)
+   const step=2.1*dt;state.orbit-=clamp(state.orbit*(1-Math.exp(-dt*4)),-step,step);state.pitch*=Math.exp(-dt*2.5)
   }
  }
  const fov=viewing?clamp((PLAN.points[state.location].id==='job'?74:64)*lens.zoom,42,88):61;
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
- const p=new T.Vector3(state.x,state.jump+1+landHeight(state.x,state.z),state.z),d=new T.Vector3(Math.sin(state.yaw+state.orbit),0,Math.cos(state.yaw+state.orbit));
+ const diff=state.yaw-(lens.course??state.yaw);
+ lens.course=state.cam===0&&state.mode==='play'?state.yaw-Math.atan2(Math.sin(diff),Math.cos(diff))*Math.exp(-15*renderStep):state.yaw;
+ const look=lens.course+state.orbit;
+ const p=new T.Vector3(state.x,state.jump+1+landHeight(state.x,state.z),state.z),d=new T.Vector3(Math.sin(look),0,Math.cos(look));
  if(state.mode==='menu'){
   const [x,z]=M(approach(.685));playerRoot.position.set(x,landHeight(x,z)+.019,z);playerRoot.rotation.set(0,-.87,0);playerRoot.visible=true;
   const isSmall=innerWidth<730;
@@ -2567,7 +2617,7 @@ function bind(){
   const b=pad.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
   let a=[];
   if(x<.34)a.push('a');if(x>.66)a.push('d');
-  if(y<.5)a.push('w');else if(!a.length)a.push('s');
+  if(y<.43)a.push('w');else if(y>.60)a.push('s');
   held.set(e.pointerId,a);sync()
  }
  for(const b of [pad,$('hop')]){
