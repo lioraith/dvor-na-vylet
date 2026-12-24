@@ -112,8 +112,8 @@ button:focus-visible{outline-color:var(--sun)}
 <button class="main" id="play">Выехать в парк　→</button>
 <button class="sub" id="walk">Прогулка как в видео</button>
 <div class="foot">Реконструкция по довоенным фото и видео</div></div></div>
-<div id="hud" hidden><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">План</button><button id="nextPlace">Место</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 Q · транспорт　 E 360°　 F бэкфлип　 G фронтфлип　 T родео　 Пробел · прыжок　 H · вид</div></div>
-<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
+<div id="hud" hidden><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">План</button><button id="nextPlace">Место</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 V · центр　 Q · транспорт　 E 360°　 F бэкфлип　 G фронтфлип　 T родео　 Пробел · прыжок　 H · вид</div></div>
+<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
 <div id="fullmap" class="overlay" hidden><div id="mapPanel"><div class="maptitle">ПЛАН БЕРИСЛАВА · СЕВЕР СВЕРХУ<button id="mapClose" aria-label="Закрыть карту">×</button></div><canvas id="blueprint" width="620" height="570"></canvas><p class="small">Нажми на отмеченную локацию, чтобы перейти к ней. Геометрия игрового мира и этого плана совпадает. © OpenStreetMap contributors · <a style="color:#dce76c" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">источник картографии</a>. Детали реконструированы по довоенным изображениям.</p></div></div>
 <div id="touch" hidden><div class="dpad" id="drivePad"><span class="empty"></span><button data-key="w">↑</button><span class="empty"></span><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div class="actions"><button id="switchTrick" aria-label="Сменить трюк">360° ›</button><button id="hop" aria-label="Прыжок" data-key=" ">↟</button><button id="trick" aria-label="Трюк">⟳</button></div></div>
 <script>/*The MIT License
@@ -810,6 +810,44 @@ function buildHouse(a){
     for(let y=.69;y<h-.8;y+=2.88)cyl(0x595953,...at(y,.183),.069,.049)
    }
   }
+  if(a.id==='storeAnnex'){
+   // Rear wing in the oblique flight, 00:33.3. Approximate depths.
+   const P=(t,y,o,w,H,D,c)=>box(c,x+dx*t+nx*o,y,z+dz*t+nz*o,w,H,D,yaw);
+   P(.5,.29,.07,d,.58,.16,0x807971);
+   P(.5,h+.16,.008,d+.18,.33,.25,0xbebbb3);
+   P(.5,h+.346,.01,d+.25,.068,.32,0xd2d3cd);
+   P(.5,h-.34,.095,d,.084,.22,0x80796e);
+   if(i===2){
+    for(let j=0;j<5;j++){
+     const t=(j+.51)/5;
+     for(const y of [2.08,5.86]){
+      P(t,y,.039,1.41,1.75,.097,0x968f83);
+      P(t,y,.102,1.21,1.57,.047,0xe1ded2);
+      P(t,y,.14,1.03,1.39,.038,0x475a66);
+      P(t,y,.17,.045,1.43,.042,0xc4c0b5);
+      P(t,y+.38,.17,1.07,.043,.042,0xddd9cf);
+      P(t,y-.83,.146,1.43,.066,.32,0xdedbd0)
+     }
+    }
+    P(.54,3.71,.52,d*.73,.148,1.04,0x8e8e87);
+    P(.54,3.67,1.03,d*.73,.21,.08,0xb7afa6);
+    for(let t of [.19,.9])P(t,1.82,.94,.084,3.65,.084,0x75746d)
+   }
+   if(i===0){
+    for(let j=1;j<22;j++)P(j/22,h+.022,-5.81,.032,.037,11.44,0x585957);
+    for(let t of [.12,.72,.82]){
+     P(t,h+.23,-3.63,.33,.48,.34,0x626463);
+     P(t,h+.487,-3.63,.447,.055,.45,0x94928d)
+    }
+   }
+   if(i===1){
+    for(let n=0;n<4;n++)for(let j=0;j<3;j++)P(.38+n*.078,1.41+j*2.32,.14,.84,2.24,.19,0x52656a);
+    for(let j=0;j<5;j++)P(.341+j*.078,3.75,.27,.068,7.04,.114,0x969696)
+   }
+   continue
+  }
+
+
   if(a.type==='civic'&&i===0){
    const P=(t,y,o,w,H,D,c)=>box(c,x+dx*t+nx*o,y,z+dz*t+nz*o,w,H,D,yaw);
    P(.5,.32,.053,d,.64,.19,0x837f7b);
@@ -1524,15 +1562,6 @@ function blocked(x,z){
  const p=UV(x,z);
  return p[0]<-145||p[0]>1140||p[1]<-140||p[1]>elev(p)-4||!!contactAt(x,z)
 }
-function chaseRange(d,dist){
- let limit=dist;
- for(let i=.22;i<=dist+.15;i+=.18){
-  const x=state.x-d.x*i,z=state.z-d.z*i;
-  if(contactAt(x,z)){limit=Math.max(.27,i-.27);break}
- }
- camLength=limit<camLength?limit:approachValue(camLength,limit,5,renderStep);
- return camLength
-}
 function update(dt){
  renderStep=dt;
  if(state.mode==='play'){
@@ -2211,16 +2240,106 @@ function wheel(p,r,at){const group=new T.Group();p.add(group);group.position.set
  for(let i=0;i<6;i++){let t=i*TAU/6;personRod(group,0x606868,[0,0,0],[0,.076*Math.cos(t),.076*Math.sin(t)],.009)}
  }let hub=new T.Mesh(new T.CylinderGeometry(.037,.037,.12,12),rim);hub.rotation.z=PI/2;group.add(hub);wheels.push(group);return group}
 function safeSpot(p){let [x,z]=M(p);if(!blocked(x,z))return [x,z];for(let r=.5;r<9;r+=.5)for(let k=0;k<16;k++){let a=k*TAU/16,u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;if(!blocked(u,v))return [u,v]}return M([572,398])}
-function spawn(i){state.location=(i+PLAN.points.length)%PLAN.points.length;let p=PLAN.points[state.location];[state.x,state.z]=safeSpot(p.p);state.yaw=p.target?Math.atan2(X(p.target[0])-state.x,Z(p.target[1])-state.z):p.yaw||0;state.v=0;state.jump=0;state.trick=false;state.jv=0;state.orbit=0;state.pitch=0;state.pitch=p.id==='job'?.126:p.id==='culture'?.12:0;state.cam=p.id==='waterfront'?3:['riverwalk','hearts','sign','job'].includes(p.id)?1:0;resetMotion();showToast(p.name)}
+function spawn(i){state.location=(i+PLAN.points.length)%PLAN.points.length;let p=PLAN.points[state.location];[state.x,state.z]=safeSpot(p.p);state.yaw=p.target?Math.atan2(X(p.target[0])-state.x,Z(p.target[1])-state.z):p.yaw||0;state.v=0;state.jump=0;state.trick=false;state.jv=0;state.orbit=0;state.pitch=0;state.pitch=p.id==='job'?.126:p.id==='culture'?.12:0;state.cam=p.id==='waterfront'?3:['riverwalk','hearts','sign','job'].includes(p.id)?1:0;resetMotion();resetLens(state.cam);state.pitch=p.id==="job"?.126:p.id==="culture"?.12:0;showToast(p.name)}
 function changeRide(i){idleDirty=true;state.ride=(i+rides.length)%rides.length;state.v=0;resetMotion();makeRide();refreshStunts();$('transport').textContent=rides[state.ride];$('rideChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',state.ride===j));showToast(rides[state.ride])}
 function changePerson(i){idleDirty=true;state.sel=i;makeRide();$('riderChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))}
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>$('toast').classList.remove('show'),1600)}
 function mode(m){clearInputs();idleDirty=true;document.body.classList.toggle('quiet',false);state.mode=m;$('menu').hidden=m!=='menu';$('pause').hidden=m!=='pause';$('fullmap').hidden=m!=='map';$('hud').hidden=m==='menu';$('touch').hidden=m!=='play';if(m!=='play'){keys.clear();bankedTime=0;jumpKey=false};lastScaleChange=last||0;fpsFrames=fpsTime=0}
 function selectSpot(i){spawn(i);mode('play')}
 function start(){travel=0;state.score=0;spawn(0);mode('play');$('view').focus?.()}
-function cameraMode(){state.cam=(state.cam+1)%4;state.orbit=0;state.pitch=PLAN.points[state.location].id==='job'?.158:0;showToast(['От третьего лица','От первого лица','Обзор сверху','Панорама'][state.cam])}
+const lens={zoom:1,drag:false,wait:0,base:0,fromMap:false};
+const camNames=['За спиной','От первого лица','Обзор сверху','Панорама'];
+function resetLens(index=state.cam){
+ state.cam=index;state.orbit=0;state.pitch=0;
+ lens.zoom=1;lens.wait=0;lens.drag=false;lens.base=state.yaw;
+ camLength=60;idleDirty=true;
+ $('cameraBtn').textContent=['Камера','Глаза','Сверху','Обзор'][index]
+}
+function cameraMode(){
+ if(state.mode!=='play')return;
+ resetLens((state.cam+1)%4);showToast(camNames[state.cam])
+}
+function centerView(){
+ if(state.mode!=='play')return;
+ resetLens();showToast('Камера по курсу')
+}
+function cameraDrag(dx,dy){
+ const sensitivity=2.7/Math.max(430,Math.min(930,innerHeight));
+ state.orbit-=dx*sensitivity;
+ state.orbit=Math.atan2(Math.sin(state.orbit),Math.cos(state.orbit));
+ const limit=[[-.85,.35],[-1.22,1.18],[-.26,.51],[-.72,.47]][state.cam];
+ state.pitch=clamp(state.pitch-dy*sensitivity,...limit);
+ lens.wait=1.05
+}
+function zoomView(factor){
+ lens.zoom=clamp(lens.zoom*factor,.62,1.62);idleDirty=true
+}
+// Horizontal ray clipped against facade edges up to the roof height.
+// Do not retract the camera for low planters, steps or benches.
+let facadeEdges;
+function clippedDistance(dx,dz,range,rise,eye){
+ if(!facadeEdges){
+  facadeEdges=[];
+  for(const b of PLAN.buildings)for(let i=0;i<b.p.length;i++){
+   const [x,z]=M(b.p[i]),[u,v]=M(b.p[(i+1)%b.p.length]);
+   facadeEdges.push({x,z,a:u-x,b:v-z,h:b.h+1.65})
+  }
+ }
+ let out=range;
+ for(const edge of facadeEdges){
+  const {x,z,a,b,h}=edge,cross=dx*b-dz*a;
+  if(Math.abs(cross)<1e-7)continue;
+  const px=x-state.x,pz=z-state.z,t=(px*b-pz*a)/cross,s=(px*dz-pz*dx)/cross;
+  if(s<-.015||s>1.015||t<0||t>out+.62||eye+t*rise/range>h)continue;
+  out=Math.min(out,Math.max(0,t-.63))
+ }
+ camLength=out<camLength?out:lerp(camLength,out,1-Math.exp(-6*Math.min(.075,renderStep)));
+ return camLength
+}
+function followCamera(p,d){
+ const playerHeight=state.jump+1;
+ playerRoot.visible=state.cam!==1;projected.visible=playerRoot.visible;
+ if(state.cam===1){
+  camera.position.copy(p);camera.position.y+=state.ride===3?.72:.65;
+  camera.lookAt(camera.position.clone().add(d).add(new T.Vector3(0,Math.tan(state.pitch),0)));
+  return
+ }
+ if(state.cam===2||state.cam===3){
+  const high=state.cam===2,azimuth=lens.base+state.orbit;
+  const elevation=(high?1.24:.64)-state.pitch;
+  const range=(high?31:23)*lens.zoom,dist=range*Math.cos(elevation);
+  const ax=-Math.sin(azimuth),az=-Math.cos(azimuth);
+  const lift=range*Math.sin(elevation);const r=clippedDistance(ax,az,dist,lift,playerHeight);
+  camera.position.set(p.x+r*ax,p.y+Math.sqrt(Math.max(0,range*range-r*r)),p.z+r*az);
+  camera.up.set(Math.sin(azimuth),0,Math.cos(azimuth));camera.lookAt(p);
+  camera.up.set(0,1,0);
+  return
+ }
+ const aim=p.clone();aim.y+=.13;
+ const reach=(state.ride===4?3.52:4.88)*lens.zoom;
+ const angle=.228-state.pitch;
+ const dist=clippedDistance(-d.x,-d.z,reach*Math.cos(angle),reach*Math.sin(angle),playerHeight+.13);
+ const close=clamp(1-dist/1.7,0,1);
+ camera.position.copy(aim).addScaledVector(d,-dist);
+ camera.position.y+=dist*Math.tan(angle)+close*.54;
+ const focus=aim.clone().addScaledVector(d,1.68);
+ focus.y+=state.pitch*1.35+close*.54;
+ camera.lookAt(focus);
+ playerRoot.visible=dist>1.02;projected.visible=playerRoot.visible
+}
+
 function cameraUpdate(){
- const viewing=state.cam===1&&state.mode==='play';const fov=viewing?(PLAN.points[state.location].id==='job'?74:64):61;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}const p=new T.Vector3(state.x,state.jump+1+landHeight(state.x,state.z),state.z),d=new T.Vector3(Math.sin(state.yaw+state.orbit),0,Math.cos(state.yaw+state.orbit));
+ const viewing=state.cam===1&&(state.mode==='play'||state.mode==='pause');
+ if(state.mode==='play'&&!lens.drag){
+  const dt=Math.min(.075,renderStep);
+  lens.wait=Math.max(0,lens.wait-dt);
+  if(!lens.wait&&state.cam<2&&Math.abs(state.v)>.7){
+   state.orbit*=Math.exp(-dt*4);state.pitch*=Math.exp(-dt*2.5)
+  }
+ }
+ const fov=viewing?clamp((PLAN.points[state.location].id==='job'?74:64)*lens.zoom,42,88):61;
+ if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ const p=new T.Vector3(state.x,state.jump+1+landHeight(state.x,state.z),state.z),d=new T.Vector3(Math.sin(state.yaw+state.orbit),0,Math.cos(state.yaw+state.orbit));
  if(state.mode==='menu'){
   const [x,z]=M(approach(.685));playerRoot.position.set(x,landHeight(x,z)+.019,z);playerRoot.rotation.set(0,-.87,0);playerRoot.visible=true;
   const isSmall=innerWidth<730;
@@ -2230,10 +2349,7 @@ function cameraUpdate(){
  if(state.mode==='map'){
   const span=410,ar=innerWidth/innerHeight,cx=X(520)+(ar>1.2?span*ar*.21:0),cz=Z(355);overhead.left=-span*ar/2;overhead.right=span*ar/2;overhead.top=span/2;overhead.bottom=-span/2;overhead.position.set(cx,280,cz);overhead.up.set(0,0,-1);overhead.lookAt(cx,0,cz);overhead.updateProjectionMatrix();return overhead
  }
- if(state.cam===1){camera.position.copy(p).add(new T.Vector3(0,.66,0)).addScaledVector(d,.25);camera.lookAt(p.clone().addScaledVector(d,12).add(new T.Vector3(0,.75+Math.tan(state.pitch)*12,0)))}
- else if(state.cam===2){camera.position.copy(p).add(new T.Vector3(0,27,18));camera.lookAt(p)}
- else if(state.cam===3){const u=UV(state.x,state.z);if(u[1]>420&&u[0]>560){const a=M([795,650]);camera.position.set(a[0],19,a[1]);const q=M([704,415]);camera.lookAt(q[0],-1,q[1])}else{camera.position.copy(p).add(new T.Vector3(15,13,18));camera.lookAt(p)}}
- else{const dist=chaseRange(d,state.ride===4?3.45:4.75);playerRoot.visible=dist>.83;projected.visible=playerRoot.visible;camera.position.copy(p).addScaledVector(d,-dist).add(new T.Vector3(0,1.28-state.pitch*2+(1-dist/4.75)*.39,0));camera.lookAt(p.clone().addScaledVector(d,3.45).add(new T.Vector3(0,.088+state.pitch,0)))}
+ followCamera(p,d);
  return camera
 }
 const mapC=$('map'),ctx=mapC.getContext('2d'),big=$('blueprint'),bctx=big.getContext('2d'),mapCache=new WeakMap();
@@ -2281,7 +2397,7 @@ function bind(){
  $('quality').onclick=()=>chooseQuality((quality+1)%3);
  $('light').onclick=$('skyChoice').onclick=()=>weatherLook(!overcast);
  $('clearHUD').onclick=$('exitQuiet').onclick=cinema;
- $('walk').onclick=()=>{changeRide(4);weatherLook(true);start();state.cam=1};
+ $('walk').onclick=()=>{changeRide(4);weatherLook(true);start();resetLens(1)};
  $('map').onclick=()=>mode('map');$('resetPosition').onclick=()=>selectSpot(state.location);
  $('view').style.touchAction='none';
 
@@ -2303,13 +2419,13 @@ function bind(){
  $('switchTrick').onclick=()=>{chosen=(chosen+1)%4;caption()};
  $('trick').onclick=()=>performTrick(chosen);
  const held=new Map(),physical=new Set();
- let cameraFinger=null,lastPointer=[0,0];
+ 
  const sync=()=>{
   keys.clear();for(const k of physical)keys.add(k);
   for(const group of held.values())for(const k of group)keys.add(k);
   document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('pressed',keys.has(b.dataset.key)))
  };
- clearInputs=()=>{cameraFinger=null;held.clear();physical.clear();sync();jumpKey=false};
+ clearInputs=()=>{held.clear();physical.clear();sync();jumpKey=false};
  document.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey)return;
   const k=keyName(e);
@@ -2327,7 +2443,7 @@ function bind(){
   if(k==='h')cinema();
   if(k==='r')spawn(state.location);
   if(k==='q')changeRide(state.ride+1);
-  if(k==='c')cameraMode();
+  if(k==='c')cameraMode();if(k==='v')centerView();
   if(/^[1-5]$/.test(k))changeRide(Number(k)-1);
   if(bindings.includes(k))performTrick(bindings.indexOf(k))
  });
@@ -2354,9 +2470,37 @@ function bind(){
   if(b===pad)b.addEventListener('pointermove',e=>{if(held.has(e.pointerId))driveTouch(e)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{held.delete(e.pointerId);sync()})
  }
- $('view').addEventListener('pointerdown',e=>{if(state.mode!=='play'||cameraFinger!==null)return;cameraFinger=e.pointerId;lastPointer=[e.clientX,e.clientY];$('view').setPointerCapture?.(e.pointerId)});
- $('view').addEventListener('pointermove',e=>{if(cameraFinger!==e.pointerId||state.mode!=='play')return;const dx=e.clientX-lastPointer[0],dy=e.clientY-lastPointer[1];lastPointer=[e.clientX,e.clientY];if(state.cam===1)state.yaw-=dx*.004;else state.orbit-=dx*.004;state.pitch=clamp(state.pitch-dy*.003,-.46,.46)});
- for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('view').addEventListener(ev,e=>{if(cameraFinger===e.pointerId)cameraFinger=null});
+ const view=$('view'), fingers=new Map();
+ let pinch=0,tapAt=-1e4,tapX=0,tapY=0;
+ const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ const releaseAll=clearInputs;
+ clearInputs=()=>{releaseAll();fingers.clear();pinch=0;lens.drag=false;tapAt=-1e4};
+ view.addEventListener('pointerdown',e=>{
+  if(state.mode!=='play'||fingers.size>=2||e.button!==0)return;
+  e.preventDefault();view.setPointerCapture?.(e.pointerId);
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,start:e.timeStamp,travel:0});
+  lens.drag=true;
+  if(fingers.size===2){pinch=gap();for(const pt of fingers.values())pt.travel=20}
+ });
+ view.addEventListener('pointermove',e=>{
+  const pt=fingers.get(e.pointerId);if(!pt||state.mode!=='play')return;
+  const dx=e.clientX-pt.x,dy=e.clientY-pt.y;
+  pt.x=e.clientX;pt.y=e.clientY;pt.travel+=Math.hypot(dx,dy);
+  if(fingers.size===2){const size=gap();if(size>15&&pinch>15)zoomView(pinch/size);pinch=size}
+  else if(pt.travel>3)cameraDrag(dx,dy)
+ });
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(ev,e=>{
+  const pt=fingers.get(e.pointerId);if(!pt)return;
+  fingers.delete(e.pointerId);lens.drag=fingers.size>0;pinch=0;
+  if(ev==='pointerup'&&pt.travel<7&&e.timeStamp-pt.start<280){
+   if(e.timeStamp-tapAt<350&&Math.hypot(pt.x-tapX,pt.y-tapY)<35){centerView();tapAt=-1e4}
+   else{tapAt=e.timeStamp;tapX=pt.x;tapY=pt.y}
+  }
+ });
+ view.addEventListener('wheel',e=>{
+  if(state.mode!=='play'||e.ctrlKey)return;
+  e.preventDefault();zoomView(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-180,180)*.0016))
+ },{passive:false});
  
 changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 }
@@ -2366,7 +2510,7 @@ function openLandmark(){
  if(i<0)return;
  const name=PLAN.points[i].id;
  changeRide(4);weatherLook(name==='fountain'||name==='hearts');selectSpot(i);
- state.cam=1;
+ resetLens(1);
  if(name==='store')state.pitch=.175;
  if(name==='square')state.pitch=.05;
  $('view').focus();
