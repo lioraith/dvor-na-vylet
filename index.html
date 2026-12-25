@@ -323,7 +323,7 @@ function around(p,x,z,yaw=oldAngle){
 }
 function parkRect(p,w,d,yaw){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>around(p,x*w/2,z*d/2,yaw))}
 const oldPlaza=parkRect(oldBasin,16.8,16.4,oldAngle);
-const oldPools=[[-1.32,1.87,8.45,4.2,.54],[2.67,-2.21,6.12,4.0,.85]];
+const oldPools=[[-1.32,1.91,8.45,4.24,.54],[2.38,-2.21,6.45,4.0,.85]];
 const landmarkPaving=[oldPlaza,promenadeOutline,parkRect(qp(.716,.759),17.1,5.2,.52)];
 const originalBuildings=JSON.stringify(PLAN.buildings);
 PLAN.paths=PLAN.paths.filter(p=>p.type!=='parkPaver');
@@ -1687,12 +1687,36 @@ const hallOrigin=[645,319],hallAt=(u,d)=>around(hallOrigin,u,d,parkYaw);
 const hallCount=11,hallTread=.36,hallRise=.141,hallTop=hallCount*hallRise,hallLength=hallTread*hallCount;
 const hallX=X(645),hallZ=Z(319),hc=Math.cos(parkYaw),hs=Math.sin(parkYaw);
 const hallLocal=(x,z)=>[(x-hallX)*hc-(z-hallZ)*hs,(x-hallX)*hs+(z-hallZ)*hc];
-const hallLawn=[[-24,-18],[-4,-18],[-4,-4],[-24,-4]].map(([u,d])=>hallAt(u,d));
+const hallLawn=[[-24,-22],[-4,-22],[-4,-13],[-24,-13]].map(([u,d])=>hallAt(u,d));
 const hallWalk=PLAN.paths.find(l=>l.p[0][0]===661&&l.p[0][1]===337);
 hallWalk.p=[[661,337],hallAt(0,1),hallAt(0,-17),[622,287]];
 hallWalk.w=4.6;
 const hallFlight={p:hallAt(-1.14,-hallLength),a:parkYaw,w:4.6,n:hallCount,run:11,depth:hallLength,h:hallTop,hall:true};
 shortFlights.push(hallFlight);
+// OSM west path to junction. Exact riser count not legible in May 2021.
+const westYaw=Math.atan2(26,50);
+// Offset the entire sidewalk and keep the three links welded at the foot.
+for(const path of PLAN.paths)for(let i=0;i<path.p.length;i++){
+ const [u,v]=path.p[i];
+ if(u===214&&v===278)path.p[i]=[221,274];
+ if(u===188&&v===228)path.p[i]=[195,224]
+}
+addFlight(around([221,274],0,-3.8,westYaw),westYaw,2.65,2,15);
+const westFlight=shortFlights.at(-1);
+const danceOutline=[[-21,-12],[-4,-12],[-4,0],[-21,0]].map(([u,d])=>hallAt(u,d));
+const danceEdges=[[-21,0,-4,0],[-21,-12,-21,0],[-21,-12,-4,-12],[-4,-12,-4,-9.5],[-4,-6,-4,0]].map(([u,d,v,e])=>[hallAt(u,d),hallAt(v,e)]);
+function danceTerrace(){
+ // Green retaining face and mesh above. Rear corners and side opening are estimates.
+ flatPoly(danceOutline,hallTop+.044,surfaceMat('asphalt',0xc3bcb3),4);
+ for(const segment of danceEdges){
+  const [[x,z],[u,v]]=segment.map(M),len=Math.hypot(u-x,v-z),n=Math.ceil(len/2.45),rot=-Math.atan2(v-z,u-x);
+  const h=1.53,base=hallTop+.045;
+  for(let i=0;i<=n;i++)box(0x274438,lerp(x,u,i/n),base+h*.5,lerp(z,v,i/n),.066,h+.06,.066,rot);
+  for(let y of [.09,h])box(0x344f42,(x+u)/2,base+y,(z+v)/2,len,.045,.045,rot);
+  addMesh(new T.PlaneGeometry(len,h-.09),mats.net,(x+u)/2,base+(h+.09)/2,(z+v)/2,rot).renderOrder=2;
+  collisions.push({segment,w:.06})
+ }
+}
 function deck(u,d){
  const side=clamp((u+38)/13,0,1)*clamp((62-u)/4,0,1);
  const back=clamp((d+56)/3,0,1);
@@ -1707,14 +1731,14 @@ function hallHeight(x,z){
  return deck(u,d)
 }
 function buildHallGround(){
- const xs=[-38,-25,-24,-4,-2.9,-2.3,2.3,2.9,18,30,58,62],ds=[-56,-53,-18,-hallLength,0,.52,.86,3.22,3.56];
+ const xs=[-38,-25,-24,-4,-2.9,-2.3,2.3,2.9,18,30,58,62],ds=[-56,-53,-22,-13,-hallLength,0,.52,.86,3.22,3.56];
  for(let k=1;k<=11;k++){ds.push(.52+k*.225,.86+k*.225);xs.push(18+k)}
  ds.sort((a,b)=>a-b);xs.sort((a,b)=>a-b);
  const patches=new Map();
  for(let i=1;i<xs.length;i++)for(let j=1;j<ds.length;j++){
   const l=xs[i-1],r=xs[i],a=ds[j-1],b=ds[j];
   if(l===-2.3&&a===-hallLength)continue;
-  const mat=l>=-24&&r<=-4&&a>=-18&&b<=-hallLength?surfaceMat('grass',0xc2d8a9):surfaceMat('slab',0xccc5bb);
+  const mat=l>=-24&&r<=-4&&a>=-22&&b<=-13?surfaceMat('grass',0xc2d8a9):surfaceMat('slab',0xccc5bb);
   if(!patches.has(mat))patches.set(mat,{pos:[],uv:[],idx:[]});
   const {pos,uv,idx}=patches.get(mat),n=pos.length/3;
   if(a>=0&&[l,r].every(u=>deck(u,a)===0))continue;
@@ -1747,10 +1771,10 @@ function buildHallGround(){
   const n=Math.ceil((v-u)/1.4);
   for(let j=0;j<n;j++){
    const t=(j+.5)/n;
-   box(0x8a9286,...pt(lerp(u,v,t),lerp(d,e,t),hallTop/2),Math.hypot(v-u,e-d)/n-.008,hallTop+.11,.35,parkYaw-Math.atan2(e-d,v-u))
+   box(0x234e46,...pt(lerp(u,v,t),lerp(d,e,t),hallTop/2),Math.hypot(v-u,e-d)/n-.008,hallTop+.11,.35,parkYaw-Math.atan2(e-d,v-u))
   }
  }
- curb(hallLawn,hallTop+.106,0xd6cec2,.14);
+ danceTerrace();curb(hallLawn,hallTop+.106,0xd6cec2,.14);
 }
 
 
@@ -1758,7 +1782,7 @@ function shortHeight(x,z,clearance=false){
  for(const f of shortFlights){
   if(f.hall){if(clearance){const [u,d]=hallLocal(x,z);if(Math.abs(u)<2.32)return .083*clamp((.22-d)*4,0,1)*clamp((d+hallLength+.22)*4,0,1)}continue}
   const dx=x-f.x,dz=z-f.z;
-  if(Math.abs(dx)>16||Math.abs(dz)>16)continue;
+  if(Math.abs(dx)>f.run+5||Math.abs(dz)>f.run+5)continue;
   const u=Math.abs(dx*f.c-dz*f.s),d=dx*f.s+dz*f.c;
   if(u>f.w/2+.33||d>f.depth+.18||d< -f.run)continue;
   if(clearance)return .060*clamp((f.depth+.18-d)*4,0,1)*clamp((d+.18)*4,0,1)*clamp((f.w/2+.1-u)*4,0,1);
@@ -1791,7 +1815,7 @@ function smallStairways(){
 }
 function terraceHeight(x,z){
  const raised=hallHeight(x,z);if(raised)return raised;
- if(Math.abs(x-X(393))<26)return shortHeight(x,z);
+ if(Math.abs(x-X(393))<26||Math.abs(x-westFlight.x)<16)return shortHeight(x,z);
  const dx=x-X(305),dz=z-Z(224);
  if(Math.abs(dx)>42||Math.abs(dz)>42){
   const rx=x-X(newBasin[0]),rz=z-Z(newBasin[1]);
@@ -1927,7 +1951,7 @@ function quarterDetails(){
    treeList.push({p,s:9.3+1.5*t,type:0,fixed:true,ref:'M, approximate'});collisions.push({circle:p,r:.215})
   }
  }
- for(const [u,d,h] of [[-19,-13,10.3],[-9,-8.4,9.1],[-21,-6,11.5]]){
+ for(const [u,d,h] of [[-19,-19,10.3],[-9,-16,9.1],[-22,-5,11.5]]){
   const p=hallAt(u,d);
   treeList.push({p,s:h,type:0,fixed:true,ref:'D, approximate'});collisions.push({circle:p,r:.21})
  }
@@ -2066,6 +2090,7 @@ function prepareMotion(){
 }
 function groundKind(x,z){
  const p=UV(x,z);if((x>hallX-40&&x<hallX+4&&pointIn(p,hallLawn))||pointIn(p,sandPlot))return 2;
+ if(Math.abs(x-hallX)<26&&pointIn(p,danceOutline))return 0;
  if(pointIn(p,exercisePlot))return 1;
  if(pointIn(p,footballPlot))return 3;
  if(Math.hypot(x-X(newBasin[0]),z-Z(newBasin[1]))<6.95)return 1;
@@ -2313,10 +2338,16 @@ function poolSurface(old){
 }
 function buildOldWaterworks(p){
  const rippleMat=new T.MeshBasicMaterial({color:0xc5e8e8,transparent:true,opacity:.29,depthWrite:false});
- const stone=surfaceMat('granite'),a=oldAngle;
+ const stone=surfaceMat('granite',0xffede0),a=oldAngle;
+ // Follow the two offset basins with one continuous red paver border.
+ const rim=[[-6.08,-.74],[-1.38,-.74],[-1.38,-4.74],[6.14,-4.74],[6.14,.32],[3.44,.32],[3.44,4.56],[-6.08,4.56]];
+ for(let j=0;j<rim.length;j++){
+  const [u,v]=rim[j],[s,t]=rim[(j+1)%rim.length],[rx,rz]=M(around(p,(u+s)/2,(v+t)/2,a));
+  box(0xb56961,rx,.034,rz,Math.abs(u-s)+.195,.009,Math.abs(v-t)+.195,a)
+ }
  for(const [u,v,w,d,h] of oldPools){
   const q=around(p,u,v,a),[x,z]=M(q);
-  flatPoly(parkRect(q,w+1.25,d+1.17,a),.029,surfaceMat('slab',0xc38c80),3.8);
+  flatPoly(parkRect(q,w+.83,d+.83,a),.028+(h>.7?.002:0),surfaceMat('slab',0xd7d0bc),3.8);
   for(const s of [-1,1])for(let side=0;side<2;side++){
    const length=side?d-.42:w,loc=around(q,side?s*(w/2-.11):0,side?0:s*(d/2-.11),a);
    const [cx,cz]=M(loc),yaw=a+side*PI/2;
@@ -2342,8 +2373,9 @@ function buildOldWaterworks(p){
     box([0x928780,0x887c76,0x94877c,0x897e79][(m+axis)%4],cx,h+.052,cz,len/segments-.012,.052,.292,a+axis*PI/2)
    }
   }
-  for(let k=-2;k<=2;k++){
-   const [fx,fz]=M(around(q,k*.23,0,a));
+  const jets=h>.7?[-.26,-.13,0,.13,.26].map(t=>[t,0]):[-1.32,-.44,.44,1.32].map(t=>[-.54,t]);
+  for(const [k,l] of jets){
+   const [fx,fz]=M(around(q,k,l,a));
    cyl(0x758185,fx,h-.137,fz,.038,.067);
    for(let r of [.095,.172,.263]){
     const ring=addMesh(new T.RingGeometry(r-.009,r,32),rippleMat,fx-.37,h-.115+.003*k,fz+.13);
@@ -2353,7 +2385,7 @@ function buildOldWaterworks(p){
   const water=addMesh(new T.PlaneGeometry(w-.39,d-.39),poolSurface(true),x,h-.123,z);
   water.rotation.order='YXZ';water.rotation.set(-PI/2,a,0);
   collisions.push({poly:parkRect(q,w,d,a)});shadeSpots.push([x,z,w*.78,d*.8,a,.54]);
-  for(let j=-2;j<=2;j++){let [tx,tz]=M(around(q,j*.23,0,a));spray.push({x:tx,z:tz,y:h-.11,H:2.62-.24*Math.abs(j)+noise01()*.22,dx:-.37,dz:.13,old:true})}
+  for(let [j,l] of jets){let [tx,tz]=M(around(q,j,l,a));spray.push({x:tx,z:tz,y:h-.11,H:(h>.7?3.15-1.55*Math.abs(j):2.67-.09*Math.abs(l))+noise01()*.12,dx:-.37,dz:.13,old:true})}
  }
 }
 const nightJets=[];
@@ -3209,7 +3241,7 @@ function drawPlan(canvas,g,full=false){let W=canvas.width,H=canvas.height,x0=ful
  for(let [u,v,w,d] of oldPools)poly(parkRect(around(oldBasin,u,v),w,d,oldAngle),'#6795b5');
  poly(Array.from({length:24},(_,i)=>around(newBasin,2.5*Math.cos(i*TAU/24),2.5*Math.sin(i*TAU/24))),'#6795b5');
  for(let b of PLAN.buildings)poly(b.p,'#766a5a','#a89d8b');
- poly(hallLawn,'#567646');poly(footballPlot,'#629055');poly(sandPlot,'#d2b384');poly(exercisePlot,'#b7a994');
+ poly(danceOutline,'#a8a294');for(const [a,b] of danceEdges)poly(linePoly(a,b,.38),'#214439');poly(hallLawn,'#567646');poly(footballPlot,'#629055');poly(sandPlot,'#d2b384');poly(exercisePlot,'#b7a994');
  for(const {segment:[a,b]} of railLines){g.beginPath();g.moveTo(...p(a));g.lineTo(...p(b));g.lineWidth=1.4;g.strokeStyle='#224237';g.stroke()}
  for(let j=0;j<hallCount;j+=2){g.beginPath();g.moveTo(...p(hallAt(-2.3,-j*hallTread)));g.lineTo(...p(hallAt(2.3,-j*hallTread)));g.lineWidth=.65;g.strokeStyle='#635b52';g.stroke()}
  poly(field,'#a55e51');poly(rubberArea,'#527887');
@@ -3404,15 +3436,15 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 // Shared landmarks open on foot at eye level. Unknown fragments leave the menu alone.
 function openLandmark(){
  const hash=window.location?.hash;
- const preview={'#mosaic':['store',null],'#gym':['sport',null],'#uphill':['culture',null],'#stelae':['square',null],'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
+ const preview={'#west':['upper',westFlight],'#dance':['culture',null],'#pools':['upper',null],'#mosaic':['store',null],'#gym':['sport',null],'#uphill':['culture',null],'#stelae':['square',null],'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
  const i=PLAN.points.findIndex(p=>preview?p.id===preview[0]:'#'+p.id===hash);
  if(i<0)return;
  const name=PLAN.points[i].id;
  changeRide(4);weatherLook(window.location?.search?.includes('evening=1')?2:name==='fountain'||name==='hearts');selectSpot(i);
  resetLens(1);
- if(['#mosaic','#gym','#uphill'].includes(hash)){
- const [here,there]=hash==='#mosaic'?[[660,-7],[632,2]]:hash==='#gym'?[Q(.438,.668),Q(.246,.668)]:[approach(.52),hallAt(0,-10)];
- [state.x,state.z]=safeSpot(here);state.yaw=Math.atan2(X(there[0])-state.x,Z(there[1])-state.z);resetMotion();resetLens(1);
+ if(['#dance','#pools','#mosaic','#gym','#uphill'].includes(hash)){
+ const [here,there]=hash==='#dance'?[hallAt(-1.35,-7.6),hallAt(-16,-6)]:hash==='#pools'?[around(oldBasin,1,12),oldBasin]:hash==='#mosaic'?[[660,-7],[632,2]]:hash==='#gym'?[Q(.438,.668),Q(.246,.668)]:[approach(.52),hallAt(0,-10)];
+ [state.x,state.z]=safeSpot(here);state.yaw=Math.atan2(X(there[0])-state.x,Z(there[1])-state.z);resetMotion();resetLens(1);if(hash==='#dance'||hash==='#pools')state.pitch=-.12;
  }else if(hash==='#stelae'){
   [state.x,state.z]=safeSpot(stairPoint(0,-39.2));
   state.yaw=descentAngle;resetMotion();resetLens(1);lens.zoom=1.33;
