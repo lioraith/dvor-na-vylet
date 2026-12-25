@@ -286,7 +286,7 @@ PLAN.paths=PLAN.paths.filter(r=>![[664,357],[596,402],[645,520],[613,456],[709,4
 for(const [a,b,c,d,w] of [[.50,0,.50,1,5.3],[.035,.53,.965,.53,4.8],[.03,.93,.97,.93,5.0],[.04,.05,.04,.94,3.3],[.94,.05,.94,.94,3.3],[.03,.05,.97,.05,4.4],[.38,.06,.38,.53,2.8],[.61,.06,.61,.53,2.8],[.12,.70,.87,.70,3.0]])
  PLAN.paths.push({type:'parkPaver',w,p:[qp(a,b),qp(c,d)]});
 /* Twin approach walks around a central planted heart alley: path ends are fixed relative to the old fountains. */
-const heartA=[394,322],heartB=[414,223],hdx=heartB[0]-heartA[0],hdy=heartB[1]-heartA[1],hl=Math.hypot(hdx,hdy),hn=[-hdy/hl,hdx/hl], hp=(t,w)=>[heartA[0]+hdx*t+hn[0]*w/SCALE_HEART,heartA[1]+hdy*t+hn[1]*w/SCALE_HEART];
+const heartA=[395,317],heartB=[414,223],hdx=heartB[0]-heartA[0],hdy=heartB[1]-heartA[1],hl=Math.hypot(hdx,hdy),hn=[-hdy/hl,hdx/hl], hp=(t,w)=>[heartA[0]+hdx*t+hn[0]*w/SCALE_HEART,heartA[1]+hdy*t+hn[1]*w/SCALE_HEART];
 const SCALE_HEART=PLAN.scale;
 PLAN.heartBed=[hp(0,-1.45),hp(1,-1.45),hp(1,1.45),hp(0,1.45)];
 for(let f of [-1,1])PLAN.paths.push({type:'parkPaver',w:2.9,p:[hp(0,f*3.0),hp(1,f*3.0)]});
@@ -307,7 +307,7 @@ northStub.p=roofReplacement.p;northStub.confidence='satellite roof outline';
 PLAN.buildings=PLAN.buildings.filter(b=>!['smallAnnex','northCourtBlock','shopWest3','southSide2'].includes(b.id));
 
 // White utility annex with painted poppies visible in the pre-invasion January 2022 park panorama. Approximate footprint; not a surveyed building.
-PLAN.buildings.push({id:'utilityAnnex',h:3.2,wall:0xdeddd4,roof:0xc0c2bc,p:[[635,284],[658,271],[676,301],[651,316]],type:'utility',confidence:'historic panoramic appearance, approximate footprint'});
+PLAN.buildings.push({id:'utilityAnnex',h:3.2,wall:0xdeddd4,roof:0xc0c2bc,p:[[667.7,309.3],[676.2,304.4],[682.2,314.7],[673.7,319.7]],type:'utility',confidence:'historic panoramic appearance, approximate footprint'});
 
 // Scene anchors in the same 0.408 m grid as the satellite/OSM overlay.
 // The round plaza is not at the centre of the four-corner park polygon.
@@ -323,7 +323,12 @@ function around(p,x,z,yaw=oldAngle){
 }
 function parkRect(p,w,d,yaw){return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>around(p,x*w/2,z*d/2,yaw))}
 const oldPlaza=parkRect(oldBasin,16.8,16.4,oldAngle);
-const oldPools=[[-1.32,1.91,8.45,4.24,.54],[2.38,-2.21,6.45,4.0,.85]];
+// The camera looks across the four nozzles from the swings and along
+// them from the eastern approach. Keep the paving grid independent.
+const poolYaw=oldAngle+Math.PI/2;
+const poolAt=(u,d)=>around(oldBasin,u,d,poolYaw);
+const oldPools=[[-.08,2.095,8.2,3.65,.49],[2.89,-2.03,5.4,4.6,.82]];
+const poolOutline=oldPools.map(([u,d,w,l])=>parkRect(poolAt(u,d),w,l,poolYaw));
 const landmarkPaving=[oldPlaza,promenadeOutline,parkRect(qp(.716,.759),17.1,5.2,.52)];
 const originalBuildings=JSON.stringify(PLAN.buildings);
 PLAN.paths=PLAN.paths.filter(p=>p.type!=='parkPaver');
@@ -1165,7 +1170,7 @@ function buildHouse(a){
   // Rear face toward new park: two gabled wings and pale plaster, seen from the pre-invasion panoramic tour.
   for(let [A,B] of [[[606,266],[661,238]],[[669,255],[705,238]]]){const [ax,az]=M(A),[bx,bz]=M(B),du=bx-ax,dv=bz-az,dd=Math.hypot(du,dv),yy=-Math.atan2(dv,du),shape=new T.Shape();shape.moveTo(-dd*.4,0);shape.lineTo(dd*.4,0);shape.lineTo(0,1.47);shape.closePath();addMesh(new T.ExtrudeGeometry(shape,{depth:.30,bevelEnabled:false}),colored(0xd5c3a2),(ax+bx)/2,8.8,(az+bz)/2,yy);box(0xddd0ba,(ax+bx)/2,8.7,(az+bz)/2,dd,.3,.34,yy)}
  }
- if(a.type==='utility'){for(let i=0;i<a.p.length;i++){let [px,pz]=M(a.p[i]),[ux,uz]=M(a.p[(i+1)%a.p.length]),d=Math.hypot(ux-px,uz-pz),yaw=-Math.atan2(uz-pz,ux-px),nx=(uz-pz)/d,nz=-(ux-px)/d;for(let j=0;j<Math.floor(d/1.5);j++){let t=(j+.5)/Math.floor(d/1.5);for(let k=0;k<5;k++){let aa=k*TAU/5;ball(0xb9484c,lerp(px,ux,t)+nx*.15+Math.cos(yaw)*Math.cos(aa)*.11,.77+Math.sin(aa)*.15,lerp(pz,uz,t)+nz*.15-Math.sin(yaw)*Math.cos(aa)*.11,.11,.11,.07)}}}}
+ if(a.type==='utility'){hipRoof(a);for(let i=0;i<a.p.length;i++){let [px,pz]=M(a.p[i]),[ux,uz]=M(a.p[(i+1)%a.p.length]),d=Math.hypot(ux-px,uz-pz),yaw=-Math.atan2(uz-pz,ux-px),nx=(uz-pz)/d,nz=-(ux-px)/d;for(let j=0;j<Math.floor(d/1.5);j++){let t=(j+.5)/Math.floor(d/1.5);for(let k=0;k<5;k++){let aa=k*TAU/5;ball(0xb9484c,lerp(px,ux,t)+nx*.15+Math.cos(yaw)*Math.cos(aa)*.11,.77+Math.sin(aa)*.15,lerp(pz,uz,t)+nz*.15-Math.sin(yaw)*Math.cos(aa)*.11,.11,.11,.07)}}}}
  if(a.id==='newspaper'||a.id==='sportSide'||a.id==='library')hipRoof(a);
  if(!a.type&&!['newspaper','sportSide','library'].includes(a.id)&&a.p.length===4)hipRoof(a);
  if(a.id==='music')musicRoof(a);
@@ -1371,7 +1376,7 @@ async function makeWorld(){
  prepareDetailedTextures();finishTextures();
  const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d');k.strokeStyle='#496f60';k.lineWidth=1.3;for(let i=0;i<64;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,64);k.moveTo(0,i);k.lineTo(64,i);k.stroke()}const nm=new T.CanvasTexture(cv);nm.wrapS=nm.wrapT=T.RepeatWrapping;nm.repeat.set(29,5);mats.net=new T.MeshBasicMaterial({map:nm,transparent:true,opacity:.69,depthWrite:false,side:T.DoubleSide,color:0x344e41,forceSinglePass:true});
  const dome=addMesh(new T.SphereGeometry(1000,64,32),new T.MeshBasicMaterial({map:textures.sky,side:T.BackSide,fog:false}),0,-20,0);dome.frustumCulled=false;skyShader(dome);
- buildTerrain();buildDistantTown();buildCrossing();for(const b of PLAN.buildings){foundation=['culture','utilityAnnex','music'].includes(b.id)?hallTop:0;buildHouse(b);foundation=0}playPark();courtyardFront();plazaLandscape();historicRuin();quarterDetails();fillTrees();
+ buildTerrain();buildDistantTown();buildCrossing();for(const b of PLAN.buildings){foundation=['culture','music'].includes(b.id)?hallTop:0;buildHouse(b);foundation=0}playPark();courtyardFront();plazaLandscape();historicRuin();quarterDetails();fillTrees();
  const stairYaw=Math.atan2(54,94);
  makeTerrace();
  for(const p of [[212,221],[230,211],[250,199],[279,184],[337,152],[360,139],[380,129]]){
@@ -1703,14 +1708,16 @@ for(const path of PLAN.paths)for(let i=0;i<path.p.length;i++){
 }
 addFlight(around([221,274],0,-3.8,westYaw),westYaw,2.65,2,15);
 const westFlight=shortFlights.at(-1);
-const danceOutline=[[-21,-12],[-4,-12],[-4,0],[-21,0]].map(([u,d])=>hallAt(u,d));
-const danceEdges=[[-21,0,-4,0],[-21,-12,-21,0],[-21,-12,-4,-12],[-4,-12,-4,-9.5],[-4,-6,-4,0]].map(([u,d,v,e])=>[hallAt(u,d),hallAt(v,e)]);
+// Front setback follows the visible trees at 3:02. Back and gate are estimates.
+const danceOutline=[[-21,-12],[-4,-12],[-4,-2],[-10,-2],[-13,-.65],[-21,-.65]].map(([u,d])=>hallAt(u,d));
+const danceEdges=danceOutline.flatMap((p,i)=>i===1?[[p,hallAt(-4,-9.5)],[hallAt(-4,-6),danceOutline[2]]]:[[p,danceOutline[(i+1)%danceOutline.length]]]);
+const slopeGrass=[[2.92,-10],[16,-10],[16,.4],[2.92,.4]].map(([u,d])=>hallAt(u,d));
 function danceTerrace(){
  // Green retaining face and mesh above. Rear corners and side opening are estimates.
  flatPoly(danceOutline,hallTop+.044,surfaceMat('asphalt',0xc3bcb3),4);
  for(const segment of danceEdges){
   const [[x,z],[u,v]]=segment.map(M),len=Math.hypot(u-x,v-z),n=Math.ceil(len/2.45),rot=-Math.atan2(v-z,u-x);
-  const h=1.53,base=hallTop+.045;
+  const h=1.28,base=hallTop+.045;
   for(let i=0;i<=n;i++)box(0x274438,lerp(x,u,i/n),base+h*.5,lerp(z,v,i/n),.066,h+.06,.066,rot);
   for(let y of [.09,h])box(0x344f42,(x+u)/2,base+y,(z+v)/2,len,.045,.045,rot);
   addMesh(new T.PlaneGeometry(len,h-.09),mats.net,(x+u)/2,base+(h+.09)/2,(z+v)/2,rot).renderOrder=2;
@@ -1757,22 +1764,45 @@ function buildHallGround(){
   box(i%3?0xaaa8a2:0xb4b0ac,...pt(0,d,y-.08),4.6,.16,.361,parkYaw);
   box(0xe1dcd0,...pt(0,d+.157,y-.012),4.6,.024,.046,parkYaw);
  }
- for(let u of [-2.29,0,2.29]){
-  const start=pt(u,-hallLength,hallTop+.93),end=pt(u,0,.93);
-  rod(0xa3a6a4,start,end,.034);
-  for(let j=0;j<=4;j++){
-   const t=j/4,d=hallLength*(t-1),y=(1-t)*hallTop;
-   rod(0x898f91,pt(u,d,y),pt(u,d,y+.93),.023)
-  }
-  collisions.push({segment:[hallAt(u,-hallLength),hallAt(u,0)],w:.045})
+ // May footage shows open steps flanked by painted cheeks.
+ for(const s of [-1,1]){
+  box(0x234e46,...pt(s*2.42,(.81-hallLength)/2,hallTop/2),.25,hallTop+.11,hallLength+.84,parkYaw);
+  collisions.push({segment:[hallAt(s*2.42,-hallLength),hallAt(s*2.42,.66)],w:.12})
  }
+ flatPoly(slopeGrass,hallTop+.056,surfaceMat('grass',0xb7ca9d),3);
  for(const [u,v,d,e] of [[-25,-2.54,.66,.66],[2.54,18,.66,.66],[18,30,.66,3.36],[30,58,3.36,3.36]]){
   collisions.push({segment:[hallAt(u,d),hallAt(v,e)],w:.16});
   const n=Math.ceil((v-u)/1.4);
   for(let j=0;j<n;j++){
    const t=(j+.5)/n;
-   box(0x234e46,...pt(lerp(u,v,t),lerp(d,e,t),hallTop/2),Math.hypot(v-u,e-d)/n-.008,hallTop+.11,.35,parkYaw-Math.atan2(e-d,v-u))
+   box(0x30574d,...pt(lerp(u,v,t),lerp(d,e,t),hallTop/2-.025),Math.hypot(v-u,e-d)/n+.002,hallTop+.16,.35,parkYaw-Math.atan2(e-d,v-u))
   }
+ }
+ // Open painted frame at the left foot, visible at 2:42–3:02.
+ const yellow=0xe0b647;
+ for(let d of [1.19,2.33]){
+  for(let u of [-7.65,-6,-4.37,-2.78])box(yellow,...pt(u,d,1.08),.046,1.98,.046,parkYaw);
+  for(let y of [.28,2.05])box(yellow,...pt(-5.215,d,y),4.92,.047,.047,parkYaw)
+ }
+ for(let u of [-7.65,-2.78])box(yellow,...pt(u,1.76,2.05),.047,.047,1.18,parkYaw);
+ for(let u of [-6.32,-4.05]){
+  box(0xd5a234,...pt(u,1.68,1.23),1.08,.91,.58,parkYaw);
+  for(let s of [-1,1])box(0xc99b37,...pt(u+s*.43,1.68,.46),.06,.73,.06,parkYaw)
+ }
+ box(0xa59c8a,...pt(-5.215,1.76,.09),5.01,.18,1.4,parkYaw);
+ collisions.push({poly:parkRect(hallAt(-5.215,1.76),5.01,1.4,parkYaw)});
+ // Low planting below the high terrace, beside the walkway (2:42, 2:57).
+ for(const [u,d,w,depth] of [[-12,2.66,7.5,3.15],[6.4,2.23,5.6,2.55]]){
+  const bed=parkRect(hallAt(u,d),w,depth,parkYaw);
+  flatPoly(bed,.051,surfaceMat('earth',0xb89a82),2.6);curb(bed,.123,0xcac5b5,.12);
+  for(let i=0;i<6;i++){
+   const x=u+w*(i/5-.5)*.72,z=d+.36*Math.sin(i*4);
+   for(let k=0;k<7;k++){
+    const t=k*2.4+i;
+    ball([0x476541,0x3b6148,0x557b4d,0x678358][(i+k)%4],...pt(x+.48*Math.sin(t),z+.32*Math.cos(t),.24+.16*Math.sin(1.6*k)),.56,.19,.41)
+   }
+  }
+  collisions.push({poly:bed})
  }
  danceTerrace();curb(hallLawn,hallTop+.106,0xd6cec2,.14);
 }
@@ -1951,7 +1981,7 @@ function quarterDetails(){
    treeList.push({p,s:9.3+1.5*t,type:0,fixed:true,ref:'M, approximate'});collisions.push({circle:p,r:.215})
   }
  }
- for(const [u,d,h] of [[-19,-19,10.3],[-9,-16,9.1],[-22,-5,11.5]]){
+ for(const [u,d,h] of [[-19,-19,10.3],[-9,-16,9.1],[-22,-5,11.5],[-8.1,1.59,10.7],[4.85,-2.9,7.6]]){
   const p=hallAt(u,d);
   treeList.push({p,s:h,type:0,fixed:true,ref:'D, approximate'});collisions.push({circle:p,r:.21})
  }
@@ -2090,6 +2120,7 @@ function prepareMotion(){
 }
 function groundKind(x,z){
  const p=UV(x,z);if((x>hallX-40&&x<hallX+4&&pointIn(p,hallLawn))||pointIn(p,sandPlot))return 2;
+ if(Math.abs(x-hallX)<26&&pointIn(p,slopeGrass))return 2;
  if(Math.abs(x-hallX)<26&&pointIn(p,danceOutline))return 0;
  if(pointIn(p,exercisePlot))return 1;
  if(pointIn(p,footballPlot))return 3;
@@ -2338,9 +2369,11 @@ function poolSurface(old){
 }
 function buildOldWaterworks(p){
  const rippleMat=new T.MeshBasicMaterial({color:0xc5e8e8,transparent:true,opacity:.29,depthWrite:false});
- const stone=surfaceMat('granite',0xffede0),a=oldAngle;
+ const stone=surfaceMat('granite',0xffede0),a=poolYaw;
  // Follow the two offset basins with one continuous red paver border.
- const rim=[[-6.08,-.74],[-1.38,-.74],[-1.38,-4.74],[6.14,-4.74],[6.14,.32],[3.44,.32],[3.44,4.56],[-6.08,4.56]];
+ const bounds=oldPools.map(([u,v,w,d])=>[u-w/2-.47,u+w/2+.47,v-d/2-.47,v+d/2+.47]);
+ const [[L,R,topEdge,B],[l,r,t,b]]=bounds;
+ const rim=[[L,topEdge],[l,topEdge],[l,t],[r,t],[r,b],[R,b],[R,B],[L,B]];
  for(let j=0;j<rim.length;j++){
   const [u,v]=rim[j],[s,t]=rim[(j+1)%rim.length],[rx,rz]=M(around(p,(u+s)/2,(v+t)/2,a));
   box(0xb56961,rx,.034,rz,Math.abs(u-s)+.195,.009,Math.abs(v-t)+.195,a)
@@ -2348,32 +2381,28 @@ function buildOldWaterworks(p){
  for(const [u,v,w,d,h] of oldPools){
   const q=around(p,u,v,a),[x,z]=M(q);
   flatPoly(parkRect(q,w+.83,d+.83,a),.028+(h>.7?.002:0),surfaceMat('slab',0xd7d0bc),3.8);
-  for(const s of [-1,1])for(let side=0;side<2;side++){
-   const length=side?d-.42:w,loc=around(q,side?s*(w/2-.11):0,side?0:s*(d/2-.11),a);
-   const [cx,cz]=M(loc),yaw=a+side*PI/2;
-   const g=new T.BoxGeometry(length,h,.22);const t=g.attributes.uv;
-   for(let j=0;j<t.count;j++)t.setXY(j,t.getX(j)*length/1.8,t.getY(j)*h/1.8);
-   addMesh(g,stone,cx,h/2,cz,yaw);box(0x65564c,cx,h+.03,cz,length+.062,.09,.30,yaw);
-   const [bx,bz]=M(around(loc,side?-.129*s:0,side?0:-s*.129,a));box(0x1e5795,bx,h/2,bz,length-.13,h,.045,yaw);
-  }
-  for(let side=0;side<2;side++)for(let s of [-1,1]){
-   const length=side?d-.42:w;
-   for(let j=1;j<Math.ceil(length/.89);j++){
-    const along=length*(j/Math.ceil(length/.89)-.5);
-    const [x,z]=M(around(q,side?s*(w/2-.11):along,side?along:s*(d/2-.11),a));
-    box(0x392f29,x,h+.077,z,.013,.009,.299,a+side*PI/2)
+  // One exposed stone return at the intersection. No double coping across the water.
+  function edge(axis,side,start,end){
+   const len=end-start;if(len<.01)return;
+   const angle=a+axis*PI/2,half=(axis?w:d)/2;
+   const at=(along,inset)=>M(around(q,axis?side*(half-inset):along,axis?along:side*(half-inset),a));
+   const [cx,cz]=at((start+end)/2,.11),g=new T.BoxGeometry(len,h,.22),uv=g.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*len/1.8,uv.getY(i)*h/1.8);
+   addMesh(g,stone,cx,h/2,cz,angle);
+   const [ix,iz]=at((start+end)/2,.228);
+   box(0x2264a2,ix,h/2,iz,len,h,.026,angle);
+   const n=Math.ceil(len/.85);
+   box(0x49352f,cx,h+.018,cz,len,.044,.284,angle);
+   for(let j=0;j<n;j++){
+    const [sx,sz]=at(start+len*(j+.5)/n,.11);
+    box([0x865e51,0x795547,0x936e5c,0x80594d][j%4],sx,h+.043,sz,len/n-.008,.045,.30,angle)
    }
   }
-  // Granite coping with narrow expansion joints and an inner blue tile stripe.
-  for(const side of [-1,1])for(let axis=0;axis<2;axis++){
-   const len=axis?d-.46:w+.07,segments=Math.ceil(len/.89);
-   for(let m=0;m<segments;m++){
-    const u=len*((m+.5)/segments-.5);
-    const [cx,cz]=M(around(q,axis?side*(w/2-.11):u,axis?u:side*(d/2-.11),a));
-    box([0x928780,0x887c76,0x94877c,0x897e79][(m+axis)%4],cx,h+.052,cz,len/segments-.012,.052,.292,a+axis*PI/2)
-   }
+  for(let s of [-1,1]){
+   edge(1,s,-d/2+.22,d/2-.22);
+   edge(0,s,-w/2,h<.7&&s<0?oldPools[1][0]-oldPools[1][2]/2-u:w/2);
   }
-  const jets=h>.7?[-.26,-.13,0,.13,.26].map(t=>[t,0]):[-1.32,-.44,.44,1.32].map(t=>[-.54,t]);
+  const jets=h>.7?[-.18,-.09,0,.09,.18].map(t=>[t,0]):[-1.27,-.42,.42,1.27].map(t=>[-.63,t]);
   for(const [k,l] of jets){
    const [fx,fz]=M(around(q,k,l,a));
    cyl(0x758185,fx,h-.137,fz,.038,.067);
@@ -2382,9 +2411,10 @@ function buildOldWaterworks(p){
     ring.rotation.x=-PI/2
    }
   }
-  const water=addMesh(new T.PlaneGeometry(w-.39,d-.39),poolSurface(true),x,h-.123,z);
+  const water=addMesh(new T.PlaneGeometry(w-.39,d-.39+(h<.7?.2:0)),poolSurface(true),x,h-.123,z);
+  if(h<.7){water.position.x-=Math.sin(a)*.1;water.position.z-=Math.cos(a)*.1}
   water.rotation.order='YXZ';water.rotation.set(-PI/2,a,0);
-  collisions.push({poly:parkRect(q,w,d,a)});shadeSpots.push([x,z,w*.78,d*.8,a,.54]);
+  collisions.push({poly:poolOutline[h>.7?1:0]});shadeSpots.push([x,z,w*.78,d*.8,a,.54]);
   for(let [j,l] of jets){let [tx,tz]=M(around(q,j,l,a));spray.push({x:tx,z:tz,y:h-.11,H:(h>.7?3.15-1.55*Math.abs(j):2.67-.09*Math.abs(l))+noise01()*.12,dx:-.37,dz:.13,old:true})}
  }
 }
@@ -2494,8 +2524,23 @@ function finishTextures(){
  });textures.streetWear.colorSpace=T.NoColorSpace;
  textures.brick=paverTexture('park');textures.slab=paverTexture('slab');
  textures.granite=proceduralTexture(512,512,(c,w,h)=>{
-  c.drawImage(textures.earth.image,0,0,w,h);let im=c.getImageData(0,0,w,h),a=im.data;
-  for(let i=0;i<a.length;i+=4){let p=(a[i]-150)*.63+55+noise01()*32+(noise01()<.066?noise01()*66:0);a[i]=p;a[i+1]=p*.87;a[i+2]=p*.79}
+  // Irregular local rubble, with recessed mortar and a lit upper arris.
+  let seed=1931;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  c.fillStyle='#62564c';c.fillRect(0,0,w,h);
+  for(let row=0;row<11;row++){
+   const n=6+Math.floor(rand()*4),shift=rand()*w/n,dy=h/11;
+   for(let j=0;j<n;j++){
+    const x=j*w/n+shift,y=row*dy,s=w/n,k=115+rand()*65;
+    const shape=[[2,8],[s*.29,2],[s-11,3],[s-2,14],[s-4,dy-7],[s*.61,dy-2],[8,dy-4],[2,dy*.58]].map(([a,b])=>[a+rand()*5-2,b+rand()*5-2]);
+    for(let off of [0,-w]){
+     c.beginPath();for(let [a,b] of shape)c.lineTo(x+a+off,y+b);c.closePath();
+     c.fillStyle='rgb('+[k,k*.89,k*.8]+')';c.fill();c.strokeStyle='#47392f';c.lineWidth=2;c.stroke();
+     c.beginPath();for(let [a,b] of shape.slice(0,3))c.lineTo(x+a+off,y+b+2);c.strokeStyle='#f1dec28c';c.stroke()
+    }
+   }
+  }
+  const im=c.getImageData(0,0,w,h),a=im.data;
+  for(let i=0;i<a.length;i+=4){let g=(rand()-.5)*52;for(let j=0;j<3;j++)a[i+j]+=g}
   c.putImageData(im,0,0)
  });
  textures.court=proceduralTexture(512,512,(c,w,h)=>{c.fillStyle='#964542';c.fillRect(0,0,w,h);for(let i=0;i<36500;i++){c.fillStyle=i%2?'#260d0e28':'#f2987b24';c.fillRect(noise01()*w,noise01()*h,1.7,1.7)}});
@@ -3238,10 +3283,10 @@ function drawPlan(canvas,g,full=false){let W=canvas.width,H=canvas.height,x0=ful
  for(let a of PLAN.streets){g.beginPath();g.moveTo(...p(a.p[0]));for(let b of a.p.slice(1))g.lineTo(...p(b));g.strokeStyle='#dacfbb';g.lineWidth=a.w/S*k+1;g.stroke();g.strokeStyle='#888e8e';g.lineWidth=a.w/S*k*.70;g.stroke()}
  for(let a of PLAN.paths){g.beginPath();g.moveTo(...p(a.p[0]));for(let b of a.p.slice(1))g.lineTo(...p(b));g.strokeStyle='#d7cbb3';g.lineWidth=Math.max(.9,a.w/S*k);g.stroke()}
  for(let a of landmarkPaving)poly(a,'#ccc3b3');poly(PLAN.heartBed,'#734f41');
- for(let [u,v,w,d] of oldPools)poly(parkRect(around(oldBasin,u,v),w,d,oldAngle),'#6795b5');
+ for(const outline of poolOutline)poly(outline,'#6795b5');
  poly(Array.from({length:24},(_,i)=>around(newBasin,2.5*Math.cos(i*TAU/24),2.5*Math.sin(i*TAU/24))),'#6795b5');
  for(let b of PLAN.buildings)poly(b.p,'#766a5a','#a89d8b');
- poly(danceOutline,'#a8a294');for(const [a,b] of danceEdges)poly(linePoly(a,b,.38),'#214439');poly(hallLawn,'#567646');poly(footballPlot,'#629055');poly(sandPlot,'#d2b384');poly(exercisePlot,'#b7a994');
+ poly(slopeGrass,'#608252');poly(danceOutline,'#a8a294');for(const [a,b] of danceEdges)poly(linePoly(a,b,.38),'#214439');poly(hallLawn,'#567646');poly(footballPlot,'#629055');poly(sandPlot,'#d2b384');poly(exercisePlot,'#b7a994');
  for(const {segment:[a,b]} of railLines){g.beginPath();g.moveTo(...p(a));g.lineTo(...p(b));g.lineWidth=1.4;g.strokeStyle='#224237';g.stroke()}
  for(let j=0;j<hallCount;j+=2){g.beginPath();g.moveTo(...p(hallAt(-2.3,-j*hallTread)));g.lineTo(...p(hallAt(2.3,-j*hallTread)));g.lineWidth=.65;g.strokeStyle='#635b52';g.stroke()}
  poly(field,'#a55e51');poly(rubberArea,'#527887');
@@ -3436,15 +3481,15 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 // Shared landmarks open on foot at eye level. Unknown fragments leave the menu alone.
 function openLandmark(){
  const hash=window.location?.hash;
- const preview={'#west':['upper',westFlight],'#dance':['culture',null],'#pools':['upper',null],'#mosaic':['store',null],'#gym':['sport',null],'#uphill':['culture',null],'#stelae':['square',null],'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
+ const preview={'#swings':['upper',null],'#terrace':['culture',null],'#bank':['culture',null],'#west':['upper',westFlight],'#dance':['culture',null],'#pools':['upper',null],'#mosaic':['store',null],'#gym':['sport',null],'#uphill':['culture',null],'#stelae':['square',null],'#old-steps':['upper',shortFlights[0]],'#hall-steps':['fountain',shortFlights[2]],'#verse2':['verse',null]}[hash];
  const i=PLAN.points.findIndex(p=>preview?p.id===preview[0]:'#'+p.id===hash);
  if(i<0)return;
  const name=PLAN.points[i].id;
  changeRide(4);weatherLook(window.location?.search?.includes('evening=1')?2:name==='fountain'||name==='hearts');selectSpot(i);
  resetLens(1);
- if(['#dance','#pools','#mosaic','#gym','#uphill'].includes(hash)){
- const [here,there]=hash==='#dance'?[hallAt(-1.35,-7.6),hallAt(-16,-6)]:hash==='#pools'?[around(oldBasin,1,12),oldBasin]:hash==='#mosaic'?[[660,-7],[632,2]]:hash==='#gym'?[Q(.438,.668),Q(.246,.668)]:[approach(.52),hallAt(0,-10)];
- [state.x,state.z]=safeSpot(here);state.yaw=Math.atan2(X(there[0])-state.x,Z(there[1])-state.z);resetMotion();resetLens(1);if(hash==='#dance'||hash==='#pools')state.pitch=-.12;
+ if(['#swings','#terrace','#bank','#dance','#pools','#mosaic','#gym','#uphill'].includes(hash)){
+ const [here,there]=hash==='#swings'?[poolAt(9.1,8.1),poolAt(.7,0)]:hash==='#terrace'?[hallAt(-2.6,10.9),hallAt(-2.9,-3)]:hash==='#bank'?[hallAt(-17,7),hallAt(1,0)]:hash==='#dance'?[hallAt(-1.35,-7.6),hallAt(-16,-6)]:hash==='#pools'?[poolAt(-.45,11.7),poolAt(.4,0)]:hash==='#mosaic'?[[660,-7],[632,2]]:hash==='#gym'?[Q(.438,.668),Q(.246,.668)]:[approach(.52),hallAt(0,-10)];
+ [state.x,state.z]=safeSpot(here);state.yaw=Math.atan2(X(there[0])-state.x,Z(there[1])-state.z);resetMotion();resetLens(1);if(['#dance','#pools','#swings'].includes(hash))state.pitch=-.12;if(hash==='#terrace'||hash==='#bank')state.pitch=.055;
  }else if(hash==='#stelae'){
   [state.x,state.z]=safeSpot(stairPoint(0,-39.2));
   state.yaw=descentAngle;resetMotion();resetLens(1);lens.zoom=1.33;
