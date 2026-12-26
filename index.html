@@ -133,6 +133,40 @@ button:focus-visible{outline-color:var(--sun)}
 
 /* Overlay lists support native finger scrolling even when the gesture begins on a button. */
 #menu .panel button,#pause .panel button,#mapPanel button{touch-action:pan-y}
+
+#knob,#padMode{display:none}
+#pause .options{flex-wrap:wrap}
+#fastMode.selected{background:#ffce73;color:#182822}
+@media(pointer:coarse),(max-width:770px){
+#padMode{display:inline-block}
+#touch #drivePad.stick{display:block;width:clamp(114px,min(39vw,36vh),162px);height:auto;aspect-ratio:1;border:1px solid #ffffff60;box-shadow:0 4px 18px #101d2240,inset 0 0 0 5px #def6ff10;background:radial-gradient(circle,#1929299c 38%,#0f2228b8);border-radius:50%;user-select:none;-webkit-user-select:none}
+#drivePad.stick>*{display:none;pointer-events:none}
+#drivePad.stick #knob{position:absolute;display:block;inset:0;transition:transform .12s ease-out}
+#drivePad.stick.moving #knob{transition:none}
+#knob:after{content:'';position:absolute;inset:30%;border-radius:50%;background:linear-gradient(#fff8e0,#e6dec7);border:2px solid #ffffffbc;box-shadow:0 3px 9px #13242399}
+.moving #knob:after{background:#ffc866}
+#drivePad.stick:before,#drivePad.stick:after{content:'⌃';position:absolute;left:0;width:100%;top:5%;text-align:center;font:700 24px/1 Arial;color:#fff9dfc2}
+#drivePad.stick:after{transform:rotate(180deg);bottom:5%;top:auto}
+#touch .actions button{min-height:44px}
+}
+
+#touch #pedal,#touch #brake,#skills{display:none}
+@media (pointer:coarse),(max-width:770px){
+ #touch.split{--btn:clamp(48px,min(16vw,16vh),68px);--gap:7px;--edge:max(14px,env(safe-area-inset-bottom))}
+ #touch.split #drivePad,#touch.split #pedals,#touch.split #skills{display:grid;gap:var(--gap);grid-template-columns:repeat(2,var(--btn));bottom:var(--edge)}
+ #touch.split #drivePad>*:not([data-key=a]):not([data-key=d]),#touch.split #trick,#touch.split #switchTrick{display:none}
+ #touch.split #drivePad button,#touch.split #pedals button{display:block;height:var(--btn);font:600 29px/1 Arial;border:1px solid #fff7;box-shadow:0 3px 10px #172e3438}
+ #touch.split #pedal{grid-area:1/2;background:#ffce77;color:#1a3029}
+ #touch.split #brake{grid-area:2/2}
+ #touch.split #hop{grid-area:1/1/3/2;align-self:center;background:#27594dec}
+ #touch.split #pedals button.pressed{background:#ffecb0;color:#132521;transform:scale(.93)}
+ #touch.split #skills{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--edge) + var(--btn) + 11px);pointer-events:auto;grid-template-columns:repeat(2,max(var(--btn),71px));gap:5px}
+ #touch.split #skills button{font:700 11px/1 Arial;height:44px;padding:0;border-radius:14px;background:#132821c9;color:#ffdf9e}
+ #touch.split #skills button:active{color:#133028;background:#ffcb64}
+}
+@media(max-height:410px){body:has(#touch.split) .mini{top:55px;left:auto;right:10px}body:has(#touch.split) .stats{top:49px}}
+#touch.split #pedals #switchTrick,#touch.split #pedals #trick{display:none}
+
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Трёхмерная историческая реконструкция Берислава"></canvas><div id="loading">БЕРИСЛАВ • 2021<br><small>Загружаем парк…</small></div>
 <div id="menu" class="overlay" hidden><div class="panel"><div class="eyebrow">ХЕРСОНСКАЯ ОБЛАСТЬ　/　2021</div>
@@ -144,9 +178,9 @@ button:focus-visible{outline-color:var(--sun)}
 <button class="sub" id="walk">Прогулка как в видео</button>
 <div class="foot">Историческая реконструкция по довоенным фото и видео · отдельные размеры оценочные<br>Обновление 25.12.2026</div></div></div>
 <div id="hud" hidden><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">План</button><button id="nextPlace">Место</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 V · центр　 Q · транспорт　 E 360°　 F бэкфлип　 G фронтфлип　 T родео　 Пробел · прыжок　 H · вид</div></div>
-<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
+<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><button id="fastMode" title="Адаптивное разрешение для экранов с высокой частотой">Цель 120 FPS</button><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
 <div id="fullmap" class="overlay" hidden><div id="mapPanel"><div class="maptitle">ПЛАН БЕРИСЛАВА · СЕВЕР СВЕРХУ<button id="mapClose" aria-label="Закрыть карту">×</button></div><canvas id="blueprint" width="620" height="570" aria-label="Карта с пронумерованными местами"></canvas><div class="mapList"><div id="mapNear" aria-live="polite"></div><div id="mapPlaces" aria-label="Выбрать место"></div></div><p class="small mapnote">Нажми на номер или название места. Расстояния приблизительные, по прямой. План соответствует игровой геометрии, но отдельные исторические размеры и привязки оценочные. © OpenStreetMap contributors · <a style="color:#dce76c" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">источник картографии</a>. Детали реконструированы по довоенным изображениям. Дальний фон за границей игровой карты условный.</p></div></div>
-<div id="touch" hidden><div class="dpad" id="drivePad"><span class="empty"></span><button data-key="w">↑</button><span class="empty"></span><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div class="actions"><button id="switchTrick" aria-label="Сменить трюк">360° ›</button><button id="hop" aria-label="Прыжок" data-key=" ">↟</button><button id="trick" aria-label="Трюк">⟳</button></div></div>
+<div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><button data-key="w">↑</button><span class="empty"></span><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div id="skills"><button id="spin360">360°</button><button id="rodeo">Родео</button><button id="backflip">Бэкфлип</button><button id="frontflip">Фронтфлип</button></div><div class="actions" id="pedals"><button id="pedal" data-key="w" aria-label="Разгон">↑</button><button id="brake" data-key="s" aria-label="Тормоз и задний ход">↓</button><button id="switchTrick" aria-label="Сменить трюк">360° ›</button><button id="hop" aria-label="Прыжок" data-key=" ">↟</button><button id="trick" aria-label="Трюк">⟳</button></div></div>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -2221,7 +2255,7 @@ const profiles=[
  [6.95,2.55,.36,4.3,1.8,4.68,2.91,2.77],
  [1.78,6.25,7.5,8.5,2.26,8.0,2.35,.04]
 ];
-const tickStep=1/120;
+const tickStep=1/120;let analogTurn=0,gasAmount=1;
 let bankedTime=0,steer=0,lean=0,crank=0,spin=0,travel=0,heldBrake=0,jumpKey=false,
  jumpStart=0,pendingScore=0,rideSurface=0,wheelAngle=0,failed=false,actionTimer=0,camLength=5,renderStep=0;
 const approachValue=(a,b,rate,dt)=>lerp(a,b,1-Math.exp(-rate*dt));
@@ -2242,7 +2276,7 @@ function takeOff(trick,index=0){
 function advanceRide(dt){
  const p=profiles[state.ride],walk=state.ride===4;
  const drive=+(keys.has('w')||keys.has('arrowup'))-+(keys.has('s')||keys.has('arrowdown'));
- const turn=+(keys.has('d')||keys.has('arrowright'))-+(keys.has('a')||keys.has('arrowleft'));
+ const turn=+(keys.has('d')||keys.has('arrowright'))-+(keys.has('a')||keys.has('arrowleft'))||analogTurn;
  const v=state.v,speed=Math.abs(v),air=state.jump>0;
  const was=landHeight(state.x,state.z);
  steer=approachValue(steer,turn,walk?20:9,dt);
@@ -2264,8 +2298,8 @@ function advanceRide(dt){
   else{
    const resist=walk?0:p[2]+roll*(.72+.25*speed)+.012*speed*speed+.05*Math.abs(steer)*speed;
    if(drive){
-    const top=p[0]*(drive<0?(walk?.77:.22):1);
-    const power=(drive<0?.78:1)*p[1]*(1-(walk?0:.48)*Math.min(1,speed/top)**2);
+    const top=p[0]*(drive<0?(walk?.77:.22):1)*gasAmount;
+    const power=(drive<0?.78:1)*(.42+.58*gasAmount)*p[1]*(1-(walk?0:.48)*Math.min(1,speed/top)**2);
     const slopeForce=walk?0:drive*9.81*grade/(1+grade*grade);
     // At walking pace allow the rider to push up a flight instead of freezing.
     const push=!walk&&drive===1&&grade>.16&&grade<.56&&speed<1.05?Math.min(1.35,(1.05-speed)*3):0;
@@ -2526,13 +2560,15 @@ function fountainSpray(){
  }
  fountainPoints=new T.Points(g,m);fountainPoints.renderOrder=9;fountainPoints.frustumCulled=false;scene.add(fountainPoints)
 }
+const jetPhase=Array.from({length:88},(_,j)=>[Math.sin(j*13.04),Math.sin(j*9.1),Math.cos(j*11.23),Math.sin(j*11.23),Math.cos(j*4.521),Math.sin(j*4.521)]);
 function moveSpray(t){
+ const ct=Math.cos(t),st=Math.sin(t);
  if(!fountainPoints)return;
  const pos=fountainPoints.geometry.attributes.position;let n=0;
  for(let s of spray)for(let j=0;j<88;j++){
-  const r=(t*(s.old?.65:1.14)+j/88)%1;
-  const dr=(s.old?.019+.16*r*r:.012+.035*r*r)*(1+.36*Math.sin(j*13.04));
-  pos.setXYZ(n++,s.x+s.dx*r+dr*Math.cos(j*11.23+t),s.y+4*r*(1-r)*s.H-((s.drop||0)*r*r)+dr*Math.sin(j*9.1),s.z+s.dz*r+dr*Math.sin(j*4.521+t));
+  const phase=jetPhase[j];const r=(t*(s.old?.65:1.14)+j/88)%1;
+  const dr=(s.old?.019+.16*r*r:.012+.035*r*r)*(1+.36*phase[0]);
+  pos.setXYZ(n++,s.x+s.dx*r+dr*(phase[2]*ct-phase[3]*st),s.y+4*r*(1-r)*s.H-((s.drop||0)*r*r)+dr*phase[1],s.z+s.dz*r+dr*(phase[5]*ct+phase[4]*st));
  }
  pos.needsUpdate=true
 }
@@ -2958,9 +2994,13 @@ function optimizePark(){
   detailBins.push({o,x:b.center.x,z:b.center.z,r:b.radius,detail})
  }
 }
+let visibilityKey='',lastEyeX=Infinity,lastEyeZ=Infinity;
 function visibilityLOD(cam){
  const all=state.mode==='map'||state.cam===3&&state.mode!=='menu';
- const x=cam.position.x,z=cam.position.z,eco=quality===2||(quality===0&&ratio<.90);
+ const x=cam.position.x,z=cam.position.z,eco=quality>=2||(quality===0&&ratio<.90);
+ const key=quality+':'+all+':'+eco+':'+state.mode;
+ if(key===visibilityKey&&(x-lastEyeX)**2+(z-lastEyeZ)**2<.16)return;
+ lastEyeX=x;lastEyeZ=z;visibilityKey=key;
  for(const item of studioLODs){
   const dist=Math.max(0,Math.hypot(item.x-x,item.z-z)-item.r);
   const visible=all||dist<(eco?103:quality===1?190:140);
@@ -2977,7 +3017,7 @@ function visibilityLOD(cam){
   const b=g.geometry.boundingSphere;if(!b)g.geometry.computeBoundingSphere();
   const center=g.geometry.boundingSphere.center;
   const limit=eco?24:quality===1?64:46;
-  g.visible=quality!==2&&state.mode!=='map'&&Math.hypot(center.x-x,center.z-z)<=limit;
+  g.visible=quality<2&&state.mode!=='map'&&Math.hypot(center.x-x,center.z-z)<=limit;
  }
 }
 
@@ -3250,7 +3290,7 @@ function wheel(p,r,at){const group=new T.Group();p.add(group);group.position.set
  }let hub=new T.Mesh(new T.CylinderGeometry(.037,.037,.12,12),rim);hub.rotation.z=PI/2;group.add(hub);wheels.push(group);return group}
 function safeSpot(p){let [x,z]=M(p);if(!blocked(x,z))return [x,z];for(let r=.5;r<9;r+=.5)for(let k=0;k<16;k++){let a=k*TAU/16,u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;if(!blocked(u,v))return [u,v]}return M([572,398])}
 function spawn(i){state.location=(i+PLAN.points.length)%PLAN.points.length;let p=PLAN.points[state.location];[state.x,state.z]=safeSpot(p.p);state.yaw=p.target?Math.atan2(X(p.target[0])-state.x,Z(p.target[1])-state.z):p.yaw||0;state.v=0;state.jump=0;state.trick=false;state.jv=0;state.orbit=0;state.pitch=0;state.pitch=p.id==='job'?.126:p.id==='culture'?.12:0;state.cam=p.id==='waterfront'?3:['riverwalk','hearts','sign','job','fireheart'].includes(p.id)?1:0;resetMotion();resetLens(state.cam);state.pitch=p.id==="job"?.126:p.id==="culture"?.12:0;showToast(p.name)}
-function changeRide(i){idleDirty=true;state.ride=(i+rides.length)%rides.length;state.v=0;resetMotion();makeRide();refreshStunts();$('transport').textContent=rides[state.ride];$('rideChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',state.ride===j));showToast(rides[state.ride])}
+function changeRide(i){clearInputs();idleDirty=true;state.ride=(i+rides.length)%rides.length;state.v=0;resetMotion();makeRide();refreshStunts();$('transport').textContent=rides[state.ride];$('rideChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',state.ride===j));showToast(rides[state.ride])}
 function changePerson(i){idleDirty=true;state.sel=i;makeRide();$('riderChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))}
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>$('toast').classList.remove('show'),1600)}
 function mode(m){clearInputs();idleDirty=true;last=0;document.body.classList.toggle('quiet',false);state.mode=m;$('menu').hidden=m!=='menu';$('pause').hidden=m!=='pause';$('fullmap').hidden=m!=='map';$('hud').hidden=m==='menu';$('touch').hidden=m!=='play';if(m!=='play'){keys.clear();bankedTime=0;jumpKey=false};if(m==='map')refreshMapPlaces();$(m==='play'?'view':m==='map'?'mapClose':m==='pause'?'resume':'play').focus?.({preventScroll:true});lastScaleChange=last||0;fpsFrames=fpsTime=0}
@@ -3454,9 +3494,14 @@ function mapPick(canvas,x,y){
  const anchor=markers.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
  return Math.hypot(anchor.x-x,anchor.y-y)<=9?anchor.idx:null;
 }
-let fpsFrames=0,fpsTime=0,lastFps=0,last=0,lastScaleChange=0,ratio=1,lastHud=0,lastPlan=0;
-function frame(ms){requestAnimationFrame(frame);const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if(document.hidden){last=0;return;}if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';if(!quality&&state.mode==='play'&&ms-lastScaleChange>2500){if(lastFps<49&&ratio>.72){ratio=Math.max(.72,ratio-.09);renderer.setPixelRatio(Math.max(.70,ratio));lastScaleChange=ms}else if(lastFps>56&&ratio<1){ratio=Math.min(1,ratio+.05);renderer.setPixelRatio(ratio);lastScaleChange=ms}}fpsFrames=fpsTime=0}
- if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>80){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
+let highHz=false,quickFrames=0,slowWindows=0;let fpsFrames=0,fpsTime=0,lastFps=0,last=0,lastScaleChange=0,ratio=1,lastHud=0,lastPlan=0;
+function frame(ms){requestAnimationFrame(frame);const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if(document.hidden){last=0;return;}if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;if(quality===3&&elapsed<.0125&&++quickFrames>=8)highHz=true}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';if(quality===3&&state.mode==='play'&&ms-lastScaleChange>1800){
+ const budget=highHz?120:60;
+ slowWindows=lastFps<budget*.90?slowWindows+1:0;
+ const next=slowWindows>=2?Math.max(.56,ratio-.075):lastFps>=budget*.985?Math.min(.94,ratio+.025):ratio;
+ if(Math.abs(next-ratio)>.001){ratio=next;renderer.setPixelRatio(ratio);lastScaleChange=ms;slowWindows=0}
+ }else if(!quality&&state.mode==='play'&&ms-lastScaleChange>2500){if(lastFps<49&&ratio>.72){ratio=Math.max(.72,ratio-.09);renderer.setPixelRatio(Math.max(.70,ratio));lastScaleChange=ms}else if(lastFps>56&&ratio<1){ratio=Math.min(1,ratio+.05);renderer.setPixelRatio(ratio);lastScaleChange=ms}}fpsFrames=fpsTime=0}
+ if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>(quality===3?140:80)){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
 }
 function resize(){idleDirty=true;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const w=Math.min(820,Math.max(640,Math.floor(innerWidth*.6)));big.width=w;big.height=Math.round(w*.92);drawPlan(big,bctx,true)}
 let lastIdle=-999,idleDirty=true;
@@ -3470,16 +3515,18 @@ function performTrick(index=0){
 }
 function cinema(){clearInputs();document.body.classList.toggle('quiet')}
 function chooseQuality(i){
- quality=i;ratio=[1,Math.min(1.6,Math.max(1.21,devicePixelRatio)),.76][i];renderer.setPixelRatio(ratio);
- $('quality').textContent=['Авто','Высокая','Лёгкая'][i];renderer.shadowMap.needsUpdate=true;
+ quickFrames=slowWindows=fpsFrames=fpsTime=0;highHz=false;lastScaleChange=last;
+ quality=i;ratio=[1,Math.min(1.6,Math.max(1.21,devicePixelRatio)),.76,.81][i];renderer.setPixelRatio(ratio);
+ $('quality').textContent=['Авто','Высокая','Лёгкая','До 120'][i];$('fastMode').classList.toggle('selected',i===3);renderer.shadowMap.needsUpdate=true;
  for(let b of grassTiles)b.visible=i!==2;
  idleDirty=true;try{localStorage.setItem('brslQuality',i)}catch{}
 }
 function weatherLook(mode){setWeather(mode);for(const id of ['light','skyChoice'])$(id).textContent=['Солнечно','Облачно','Вечер'][weatherMode];idleDirty=true}
 function bind(){
  let saved=0;try{saved=Number(localStorage.getItem('brslQuality'))}catch{}
- chooseQuality([0,1,2].includes(saved)?saved:0);weatherLook(false);
- $('quality').onclick=()=>chooseQuality((quality+1)%3);
+ chooseQuality([0,1,2,3].includes(saved)?saved:0);weatherLook(false);
+ $('quality').onclick=()=>chooseQuality(quality===3?0:(quality+1)%3);
+ $('fastMode').onclick=()=>chooseQuality(quality===3?0:3);
  $('light').onclick=$('skyChoice').onclick=()=>weatherLook((weatherMode+1)%3);
  $('clearHUD').onclick=$('exitQuiet').onclick=cinema;
  $('walk').onclick=()=>{changeRide(4);weatherLook(true);start();resetLens(1)};
@@ -3540,29 +3587,66 @@ function bind(){
  window.addEventListener('blur',inactive);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive()});
  window.addEventListener('resize',resize);
- const pad=$('drivePad');
+ const pad=$('drivePad'),knob=$('knob');
+ let scheme='split',stick=true,split=false,owner=null;
+ try{const v=localStorage.getItem('brslPad');if(['split','stick','buttons'].includes(v))scheme=v}catch{}
+ function padStyle(){
+  split=scheme==='split'&&state.ride!==4;
+  stick=scheme==='stick'||(scheme==='split'&&!split);
+  pad.classList.toggle('stick',stick);$('touch').classList.toggle('split',split);
+  $('padMode').textContent={split:'Раздельно',stick:'Стик',buttons:'Стрелки'}[scheme]
+ }
+ refreshStunts=()=>{caption();padStyle()};padStyle();
+ $('padMode').onclick=()=>{clearInputs();scheme={split:'stick',stick:'buttons',buttons:'split'}[scheme];padStyle();try{localStorage.setItem('brslPad',scheme)}catch{}};
+ for(const [i,id] of ['spin360','backflip','frontflip','rodeo'].entries()){
+  $(id).addEventListener('pointerdown',e=>{if(split&&state.mode==='play'){e.preventDefault();performTrick(i)}})
+ }
+ function resetStick(){owner=null;analogTurn=0;gasAmount=1;knob.style.transform='';pad.classList.remove('moving')}
+ window.addEventListener('orientationchange',()=>clearInputs());
  function driveTouch(e){
   const b=pad.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
   let a=[];
+  if(split){held.set(e.pointerId,x<.47?['a']:x>.53?['d']:[]);sync();return}
+  if(stick){
+   if(owner!==null&&owner!==e.pointerId)return;
+   owner=e.pointerId;
+   const dx=x-.5,dy=y-.5,r=Math.max(.34,Math.hypot(dx,dy));
+   const ax=clamp((Math.abs(dx)-.068)/.24,0,1),ay=clamp((Math.abs(dy)-.06)/.235,0,1);
+   analogTurn=Math.sign(dx)*ax*(.52+.48*ax);gasAmount=ay ? .17+.83*ay : 1;
+   if(ay)a.push(dy<0?'w':'s');
+   knob.style.transform='translate('+dx/r*32+'%,'+dy/r*32+'%)';
+   pad.classList.add('moving');held.set(owner,a);sync();return
+  }
   if(x<.34)a.push('a');if(x>.66)a.push('d');
   if(y<.43)a.push('w');else if(y>.60)a.push('s');
   held.set(e.pointerId,a);sync()
  }
- for(const b of [pad,$('hop')]){
+ // Sliding from the accelerator onto jump keeps the pedals held for that finger.
+ function pedalTouch(e){
+  const r=$('pedals').getBoundingClientRect(),left=e.clientX<r.left+r.width*.5;
+  const prev=held.get(e.pointerId)||[];
+  if(left){
+   if(!prev.includes(' '))takeOff(false);
+   held.set(e.pointerId,prev.includes('w')?['w',' ']:[' ']);jumpKey=true
+  }else held.set(e.pointerId,[e.clientY<r.top+r.height*.54?'w':'s']);
+  sync()
+ }
+ for(const b of [pad,$('hop'),$('pedal'),$('brake')]){
   b.addEventListener('pointerdown',e=>{
    if(state.mode!=='play')return;
    e.preventDefault();b.setPointerCapture?.(e.pointerId);
    if(b===pad)driveTouch(e);
+   else if(split)pedalTouch(e);
    else{held.set(e.pointerId,[' ']);sync();takeOff(false);jumpKey=true}
   });
-  if(b===pad)b.addEventListener('pointermove',e=>{if(held.has(e.pointerId))driveTouch(e)});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{held.delete(e.pointerId);sync()})
+  b.addEventListener('pointermove',e=>{if(!held.has(e.pointerId))return;if(b===pad)driveTouch(e);else if(split)pedalTouch(e)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(owner===e.pointerId)resetStick();held.delete(e.pointerId);sync()})
  }
  const view=$('view'), fingers=new Map();
  let pinch=0,tapAt=-1e4,tapX=0,tapY=0;
  const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
  const releaseAll=clearInputs;
- clearInputs=()=>{releaseAll();fingers.clear();pinch=0;lens.drag=false;tapAt=-1e4};
+ clearInputs=()=>{releaseAll();resetStick();fingers.clear();pinch=0;lens.drag=false;tapAt=-1e4};
  view.addEventListener('pointerdown',e=>{
   if(state.mode!=='play'||fingers.size>=2||e.button!==0)return;
   e.preventDefault();view.setPointerCapture?.(e.pointerId);
