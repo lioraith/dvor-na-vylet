@@ -462,7 +462,13 @@ PLAN.lawns=plazaIslands;
 PLAN.paths=PLAN.paths.filter(p=>![[168,185],[207,56],[235,152]].some(([x,z])=>p.p[0][0]===x&&p.p[0][1]===z));
 PLAN.paths.push({w:2.4,p:[[179,177],[194,59]]},{w:2.4,p:[[236,35],[355,70]]},{w:8,p:[[260,131],[210,46]]});
 const courtMat=()=>proceduralTexture(1536,960,(q,w,h)=>{
- q.drawImage(textures.court.image,0,0,w,h);q.lineWidth=5;q.strokeStyle='#dfd3b6';
+ q.drawImage(textures.court.image,0,0,w,h);q.lineWidth=3.2;q.strokeStyle='#f0dcdc';
+ // Modular outdoor panels, with subtle seams under the painted lines.
+ q.fillStyle='#421f3029';
+ for(let x=0;x<w;x+=17.25)q.fillRect(x,0,.78,h);
+ for(let y=0;y<h;y+=17.25)q.fillRect(0,y,w,.78);
+ q.fillStyle='#f3b7ac17';
+ for(let x=1;x<w;x+=17.25)q.fillRect(x,0,.66,h);
  q.strokeRect(37,31,w-74,h-62);
  function line(pts){q.beginPath();for(let [x,y] of pts)q.lineTo(x,y);q.stroke()}
  function arc(x,y,r,lo=0,hi=TAU){q.beginPath();q.arc(x,y,r,lo,hi);q.stroke()}
@@ -779,15 +785,15 @@ function buildTerrain(){
  }`});window.wave=wave;const water=addMesh(riverG,wave,140,lakeY,390);water.rotation.x=-PI/2;
  for(const a of PLAN.plots){const mat=a.id==='oldPark'||a.id==='lower'||a.id==='tennis'||a.id==='court2'?surfaceMat('grass',a.id==='oldPark'?0xc0c5a3:a.id==='lower'?0xdbe3bf:0xd0d5b9):surfaceMat('paving',a.color);flatPoly(a.p,-.014,mat,3.8)}
  for(const a of PLAN.lawns){flatPoly(a,.024,surfaceMat('grass',0xd9dfb8),4);curb(a,.13,0xe0dacc,.18)}
- for(const a of PLAN.streets){road(a.p,a.w+2,surfaceMat('paving',0xb7b4aa),.003);road(a.p,a.w,surfaceMat('asphalt',0xc4c1bc),.031)}
- for(const a of PLAN.paths){if(a.type==='courtWalk')continue;let mat=a.type==='parkPaver'?surfaceMat('brick'):a.type==='alley'?surfaceMat('slab'):surfaceMat('paving',0xddd9cd);road(a.p,a.w,mat,.019);
+ for(const a of PLAN.streets){road(a.p,a.w+2,surfaceMat('slab',0xbcbabb),.003);road(a.p,a.w,surfaceMat('asphalt',0xc2c3c5),.031)}
+ for(const a of PLAN.paths){if(a.type==='courtWalk')continue;let mat=a.type==='parkPaver'?surfaceMat('brick'):a.type==='alley'?surfaceMat('slab'):surfaceMat('slab',0xdbd9d4);road(a.p,a.w,mat,.019);
  if(a.type==='alley'){for(let s of [-1,1])road(a.p.map(p=>[p[0]+hn[0]*s*1.54/S,p[1]+hn[1]*s*1.54/S]),.12,colored(0x9a6957),.026)}
  }
  flatPoly(oldPlaza,.022,surfaceMat('slab'),3.8);
  for(const p of landmarkPaving.slice(2))flatPoly(p,.0255,surfaceMat('brick'),3.8);
  if(PLAN.heartBed){flatPoly(PLAN.heartBed,.027,surfaceMat('earth',0x90816a),3.2);curb(PLAN.heartBed,.16,0xd3cbbf,.14)}
  const fountainPlaza=Array.from({length:36},(_,i)=>[702+17*Math.cos(i*TAU/36),410+17*Math.sin(i*TAU/36)]);flatPoly(fountainPlaza,.0295,surfaceMat('brick'),3.8);
- const promenade=promenadeOutline;flatPoly(promenade,.025,surfaceMat('brick',0xe0d7c9),3.8);
+ const promenade=promenadeOutline;flatPoly(promenade,.025,surfaceMat('brick',0xf1edeb),3.8);
  for(let i=0;i<PLAN.shoreTop.length-1;i++){const A=PLAN.shoreTop[i],B=PLAN.shoreTop[i+1];if(A[0]>900||B[0]<560)continue;const segments=A[0]<838&&B[0]>816?[[A,[816,shoreLineAt(PLAN.shoreTop,816)]],[[838,shoreLineAt(PLAN.shoreTop,838)],B]].filter(([a,b])=>b[0]>a[0]):[[A,B]];for(const [a,b] of segments){const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z);for(let j=0;j<=Math.ceil(d/2.1);j++){let t=j/Math.ceil(d/2.1);box(0xe5e0d7,lerp(x,u,t),.54,lerp(z,v,t),.12,1.08,.12)}for(let j=0;j<4;j++)box(j===2?0x9d5f4e:0xe3e0d7,(x+u)/2,.15+j*.25,(z+v)/2,d,.076,.049,-Math.atan2(v-z,u-x))}}
 }
 function sign(text,w=1024,h=160,bg='#eadebd',fg='#333536'){const el=document.createElement('canvas');el.width=w;el.height=h;const c=el.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='bold 92px Arial';c.fillText(text,w/2,h/2,w-28);const t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;return t}
@@ -1099,7 +1105,7 @@ function buildHouse(a){
   
   const fore=(across,out)=>UV(cx+tx*across+nx*out,cz+tz*across+nz*out);
   flatPoly([fore(-9,0),fore(9,0),fore(9,23),fore(-9,23)],.014,surfaceMat('slab',0xd1cdc3),4);
-  flatPoly([fore(-4.28,.5),fore(4.28,.5),fore(4.28,26),fore(-4.28,26)],.028,surfaceMat('paving',0xe0c2be),3.4);
+  flatPoly([fore(-4.28,.5),fore(4.28,.5),fore(4.28,26),fore(-4.28,26)],.028,surfaceMat('waveStone',0xf2ebed),3.4);
   for(let s of [-1,1]){
    part(5.43*s,6.62,.035,5.16,13.26,.085,0xe1e3df);
    part(4.35*s,.35,.68,2.8,.7,1.48,0x403f3c);
@@ -1447,7 +1453,7 @@ async function makeWorld(){
  const names=['trees','grass','asphalt','paving','wall','sky'];await Promise.all(names.map(async(n,i)=>textures[n]=await texture(ASSETS[i])));
  textures.earth=textures.wall;
  prepareDetailedTextures();finishTextures();
- for(const [name,size] of Object.entries({slab:[3.6,4],brick:[4.6,3.2],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[2.5,2.5],earth:[2.8,2.8]}))textures[name].metres=size;
+ for(const [name,size] of Object.entries({slab:[4,4],brick:[4.8,3.2],waveStone:[3.6,3.6],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[3,3],earth:[2.8,2.8]}))textures[name].metres=size;
  const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d');k.strokeStyle='#496f60';k.lineWidth=1.3;for(let i=0;i<64;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,64);k.moveTo(0,i);k.lineTo(64,i);k.stroke()}const nm=new T.CanvasTexture(cv);nm.wrapS=nm.wrapT=T.RepeatWrapping;nm.repeat.set(29,5);mats.net=new T.MeshBasicMaterial({map:nm,transparent:true,opacity:.69,depthWrite:false,side:T.DoubleSide,color:0x344e41,forceSinglePass:true});
  const dome=addMesh(new T.SphereGeometry(1000,64,32),new T.MeshBasicMaterial({map:textures.sky,side:T.BackSide,fog:false}),0,-20,0);dome.frustumCulled=false;skyShader(dome);
  buildTerrain();buildDistantTown();buildCrossing();for(const b of PLAN.buildings){foundation=['culture','music'].includes(b.id)?hallTop:0;buildHouse(b);foundation=0}playPark();courtyardFront();plazaLandscape();historicRuin();quarterDetails();fillTrees();
@@ -1801,9 +1807,9 @@ function danceTerrace(){
 }
 // Estimated west approach from the old park. A constant middle grade with
 // tangent run-outs avoids a hinge at the sidewalk and at the forecourt.
-function courtEase(t){
+function courtEase(t,k=.19){
  if(t<=0)return 0;if(t>=1)return 1;
- const k=.19;
+
  if(t<k)return t*t/(2*k*(1-k));
  if(t>1-k)return 1-(1-t)*(1-t)/(2*k*(1-k));
  return (t-k*.5)/(1-k)
@@ -1812,7 +1818,7 @@ function deck(u,d){
  if(u<=-37||u>=60.7||d<=-78||d>=3.56)return 0;
  // Keep the lawn and dance court level. Fan the slope out toward the main entrance.
  const reach=courtEase((-d-22)/18);
- const west=courtEase((u+37)/(12+17*reach));
+ const west=courtEase((u+37)/(15.75+13.25*reach),.115+.075*reach);
  const side=west*clamp((60.7-u)/4.2,0,1);
  // Descent behind the hall is bounded by the newspaper footprint to the east.
  const east=clamp((u-24)/17.35,0,1);
@@ -1882,7 +1888,7 @@ function buildHallGround(){
   for(let x=0;x<w;x+=256){c.fillStyle='#15201d69';c.fillRect(x,0,2,h);c.fillStyle='#ebe7d733';c.fillRect(x+2,0,1,h)}
  });
  const face=new T.MeshLambertMaterial({map:paint,side:T.DoubleSide});
- for(const [u,v,d,e] of [[-25,-2.54,.66,.66],[2.54,18,.66,.66],[18,30,.66,3.36],[30,56.5,3.36,3.36]]){
+ for(const [u,v,d,e] of [[-21.25,-2.54,.66,.66],[2.54,18,.66,.66],[18,30,.66,3.36],[30,56.5,3.36,3.36]]){
   collisions.push({segment:[hallAt(u,d),hallAt(v,e)],w:.16});
   const span=Math.hypot(v-u,e-d),yaw=parkYaw-Math.atan2(e-d,v-u);
   const g=new T.PlaneGeometry(span,hallTop+.035);
@@ -1899,11 +1905,18 @@ function buildHallGround(){
   }
  }
  // Close tapering ends of the retaining bank with matching contact segments.
- for(const [u,v,d] of [[-25,-37,.66],[56.5,60.7,3.36]]){
-  const n=Math.ceil(Math.abs(v-u)/.48);
+ for(const [u,v,d] of [[-21.25,-37,.66],[56.5,60.7,3.36]]){
+  // End blocks follow the crest continuously instead of a row of stepped boxes.
+  const n=Math.ceil(Math.abs(v-u)/.35);
   for(let i=0;i<n;i++){
-   const x=lerp(u,v,(i+.5)/n),h=deck(x,d-.2);
-   box(0x30574d,...pt(x,d,h/2-.012),Math.abs(v-u)/n+.002,h+.09,.35,parkYaw)
+   const l=lerp(u,v,i/n),r=lerp(u,v,(i+1)/n),a=deck(l,d-.2),b=deck(r,d-.2);
+   const g=new T.BoxGeometry(Math.abs(r-l),1,.35),attr=g.attributes.position;
+   for(let j=0;j<attr.count;j++){
+    const h=attr.getX(j)*(r-l)>0?b:a;
+    attr.setY(j,attr.getY(j)>0?h+.055:-.055)
+   }
+   g.computeVertexNormals();
+   addMesh(g,colored(0x30574d),...pt((l+r)/2,d,0),parkYaw)
   }
   collisions.push({segment:[hallAt(u,d),hallAt(lerp(u,v,.91),d)],w:.16})
  }
@@ -1942,7 +1955,17 @@ function buildHallGround(){
   }
   collisions.push({poly:bed})
  }
- danceTerrace();curb(hallLawn,hallTop+.106,0xd6cec2,.14);
+ danceTerrace();
+ // West edge of the lawn sits on the transition, not at the top datum.
+ for(const [l,r,d,e] of [[-24,-4,-22,-22],[-24,-4,-13,-13],[-24,-24,-22,-13],[-4,-4,-22,-13]]){
+  const count=Math.ceil(Math.hypot(r-l,e-d)/.5);
+  for(let i=0;i<count;i++){
+   const at=t=>[lerp(l,r,t),lerp(d,e,t)],a=at(i/count),b=at((i+1)/count);
+   const p=pt(...a,deck(...a)+.043),q=pt(...b,deck(...b)+.043);
+   const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2];
+   box(0xd6cec2,(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,Math.hypot(dx,dy,dz),.126,.14,-Math.atan2(dz,dx),0,Math.atan2(dy,Math.hypot(dx,dz)))
+  }
+ }
 }
 
 
@@ -1953,9 +1976,9 @@ function shortHeight(x,z,clearance=false){
   const dx=x-f.x,dz=z-f.z;
   if(Math.abs(dx)>f.run+5||Math.abs(dz)>f.run+5)continue;
   const u=Math.abs(dx*f.c-dz*f.s),d=dx*f.s+dz*f.c;
-  if(u>f.w/2+.33||d>f.depth+.18||d< -f.run)continue;
+  if(u>f.w/2+1.15||d>f.depth+.18||d< -f.run)continue;
   if(clearance)return .060*clamp((f.depth+.18-d)*4,0,1)*clamp((d+.18)*4,0,1)*clamp((f.w/2+.1-u)*4,0,1);
-  return f.h*clamp(1-d/f.depth,0,1)*clamp(1+d/f.run,0,1)*clamp((f.w/2+.33-u)/.33,0,1)
+  return f.h*clamp(1-d/f.depth,0,1)*courtEase(1+d/f.run)*courtEase((f.w/2+1.15-u)/1.15)
  }
  return 0
 }
@@ -1963,11 +1986,20 @@ function smallStairways(){
  buildHallGround();for(const {w,p,a,n,h,run,depth,hall} of shortFlights){if(hall)continue;
   const pt=(u,d)=>M(around(p,u,d,a));
   const v=[],uv=[],idx=[];
-  for(const d of [-run,0,depth])for(const u of [-w/2-.33,-w/2,w/2,w/2+.33]){
+  const cols=[],rows=[];
+  for(let i=0;i<=8;i++)cols.push(-w/2-1.15*(1-i/8));
+  for(let i=0;i<=8;i++)cols.push(w/2+1.15*i/8);
+  for(let i=0;i<=24;i++)rows.push(-run*(1-i/24));
+  for(let i=1;i<=6;i++)rows.push(depth*i/6);
+  for(const d of rows)for(const u of cols){
    const [x,z]=pt(u,d);
    v.push(x,.036+shortHeight(x,z),z);uv.push(...groundUV(n===2?textures.slab:textures.paving,x,z))
   }
-  for(const k of [0,1,2,4,6])idx.push(k,k+4,k+1,k+1,k+4,k+5);
+  for(let j=1;j<rows.length;j++)for(let i=1;i<cols.length;i++){
+   if(i===9&&rows[j]>0)continue;
+   const k=(j-1)*cols.length+i-1,m=k+cols.length;
+   idx.push(k,m,k+1,k+1,m,m+1)
+  }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();addMesh(g,surfaceMat(n===2?'slab':'paving',0xd8d3c8));
   for(let j=0;j<n;j++){
@@ -2648,28 +2680,87 @@ function skyShader(dome){
   `);
  };
 }
+// Summer 2019 park works photos IMG_4228, 4238, 4239, 4246.
+// Draw the entire joint pattern once. No extra geometry or sampling per frame.
+function streetTiles(kind){
+ let seed=351787;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const rubber=kind==='rubber',park=kind==='park',size=rubber?512:1024;
+ const tex=proceduralTexture(size,size,(c,w,h)=>{
+  c.fillStyle=rubber?'#473f3d':park?'#686568':'#685e5d';c.fillRect(0,0,w,h);
+  const fill=(rgb,v)=>'rgb('+rgb.map(a=>Math.round(a+v)).join(',')+')';
+  const rows=rubber?6:park?32:24;
+  const dy=h/rows;
+  for(let row=0;row<rows;row++){
+   let units=rubber?6:park?48:18;
+   const step=w/units,offset=rubber?0:park?Math.floor(rand()*4)*step:0;
+   for(let j=0;j<units;){
+    let span=park?Math.min(units-j,rand()<.24?1:rand()<.52?2:3):1;
+    const p=rand(),tone=rand()*13-6.5;
+    const rgb=rubber?((j+row)%2?[155,62,60]:[112,110,112]):park?
+     (p<.075?[193,163,100]:p<.37?[109,107,108]:p<.8?[143,139,134]:[162,159,155]):
+     (p<.42?[142,139,136]:[149,109,107]);
+    const dx=span*step,y=dy*row;
+    for(let x=j*step-offset;x<w+(kind==='wave'?1:0);x+=w){
+     if(x+dx<0)continue;
+     c.fillStyle=fill(rgb,tone);
+     c.beginPath();
+     if(kind==='wave'){
+      const contour=[[0,0],[.23,0],[.3,.1],[.7,.1],[.77,0],[1,0],[1,.23],[.94,.3],[.94,.7],[1,.77],[1,1],[.77,1],[.7,1.1],[.3,1.1],[.23,1],[0,1],[0,.77],[-.06,.7],[-.06,.3],[0,.23]];
+      for(const [u,v] of contour)c.lineTo(x+u*dx,y+v*dy);
+      c.closePath();
+      if(row===rows-1){
+       c.save();c.translate(0,-h);c.beginPath();
+       for(const [u,v] of contour)c.lineTo(x+u*dx,y+v*dy);
+       c.closePath();c.fill();c.restore();c.beginPath();
+       for(const [u,v] of contour)c.lineTo(x+u*dx,y+v*dy);
+       c.closePath()
+      }
+     }else c.roundRect(x+.43,y+.43,dx-.86,dy-.86,rubber?1.3:1.7);
+     c.fill();c.lineWidth=kind==='wave'?1.22:.62;c.strokeStyle='#433f413d';c.stroke();
+     c.fillStyle=rubber?'#fff7df10':'#fff7df39';c.fillRect(x+2,y+(kind==='wave'?5:1),dx-4,1);
+     c.fillStyle='#20191b2b';c.fillRect(x+2,y+dy-1.7,dx-4,.86);
+    }
+    j+=span
+   }
+  }
+  const im=c.getImageData(0,0,w,h),data=im.data;
+  for(let i=0;i<data.length;i+=4){
+   const f=rand(),q=(rand()+rand()-1)*(rubber?43:30)+(f<.035?-26:f>.972?21:0);
+   data[i]+=q;data[i+1]+=q;data[i+2]+=q
+  }
+  c.putImageData(im,0,0)
+ });
+ tex.anisotropy=Math.min(8,renderer.capabilities?.getMaxAnisotropy?.()||4);
+ return tex
+}
 function paverTexture(kind){
- const pale=kind==='slab',n=pale?9:23,m=pale?10:32,N=1024;
+ const pale=kind==='slab',n=10,m=10,N=1024;
+ if(!pale){
+  // Retain the existing seed position for trees, props and court flecks.
+  // Advance the LCG by composition instead of generating three million discarded samples.
+  let a=1664525,b=1013904223;
+  for(let left=32*25*2+N*N*3-10;left;left>>>=1){
+   if(left&1)parkSeed=(Math.imul(a,parkSeed)+b)>>>0;
+   b=(Math.imul(a,b)+b)>>>0;a=Math.imul(a,a)>>>0
+  }
+  return streetTiles('park')
+ }
  const pat=proceduralTexture(N,N,(ctx,w,h)=>{
-  ctx.fillStyle=pale?'#948c80':'#514e49';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#928f89';ctx.fillRect(0,0,w,h);
   const du=w/n,dv=h/m;
   let tileSeed=3679,wrapColor;
   const tileRand=()=>((tileSeed=Math.imul(tileSeed,1664525)+1013904223>>>0)/4294967296);
   for(let i=0;i<m;i++)for(let j=-1;j<=n;j++){
    let x=(j+(i%2)*.5)*du,y=i*dv,t=noise01();
-   let c=pale?168+Math.floor(t*22):105+Math.floor(t*34);
-   // Historical park close view (album published Feb 2021): charcoal-grey
-   // mixed with warm brown blocks, scattered ochre. Colours are estimated,
-   // procedurally reconstructed; photograph itself is not a texture.
-   let yellow=!pale&&noise01()<.115;
-   const base=pale?[c+4,c+2,c-6]:t<.25?[c+13,c+5,c-5]:t>.72?[c-3,c+2,c+7]:[c+4,c+2,c-1];
-   ctx.fillStyle='rgb('+(yellow?[c+43,c+24,c-22]:base)+')';
+   let c=169+Math.floor(t*16);
+   ctx.fillStyle='rgb('+[c+2,c+1,c-1]+')';
    if(j===-1)wrapColor=ctx.fillStyle;
    if(j===n-1&&i%2)ctx.fillStyle=wrapColor;
    ctx.beginPath();ctx.roundRect(x+.92,y+.92,du-1.8,dv-1.8,1.85);ctx.fill();
    ctx.fillStyle='#f5f3e341';ctx.fillRect(x+1.8,y+1.3,du-3,1.7);
    ctx.fillStyle='#261d1940';ctx.fillRect(x+2,y+dv-2.6,du-4,1.27);
-   for(let s=0;s<(pale?14:4);s++){
+   for(let s=0;s<14;s++){
     ctx.fillStyle=s%2?'#e9dcb529':'#3f392d32';
     ctx.fillRect(x+2+tileRand()*(du-5),y+2+tileRand()*(dv-5),1+tileRand()*2,1+tileRand()*1.2)
    }
@@ -2687,10 +2778,10 @@ function finishTextures(){
   const im=q.getImageData(0,0,w,h),d=im.data;
   let seed=521171;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const i=(y*w+x)*4,t=rnd(),fine=(rnd()+rnd()-1)*42;
+   const i=(y*w+x)*4,t=rnd(),fine=(rnd()+rnd()-1)*53;
    const waves=0; // coarse variations come from independent world-space fields below
-   const chip=t<.024?-38:t>.975?31:0,v=133+fine+waves+chip;
-   d[i]=clamp(v+3,0,255);d[i+1]=clamp(v,0,255);d[i+2]=clamp(v-6,0,255);d[i+3]=255;
+   const chip=t<.041?-43:t>.958?36:0,v=125+fine+waves+chip;
+   d[i]=clamp(v+1,0,255);d[i+1]=clamp(v,0,255);d[i+2]=clamp(v-1,0,255);d[i+3]=255;
   }
   q.putImageData(im,0,0)
  });textures.asphalt.anisotropy=8;
@@ -2707,6 +2798,7 @@ function finishTextures(){
   }q.putImageData(im,0,0)
  });textures.streetWear.colorSpace=T.NoColorSpace;
  textures.brick=paverTexture('park');textures.slab=paverTexture('slab');
+ textures.rubber=streetTiles('rubber');textures.waveStone=streetTiles('wave');
  textures.granite=proceduralTexture(512,512,(c,w,h)=>{
   // Irregular local rubble, with recessed mortar and a lit upper arris.
   let seed=1931;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -2728,7 +2820,7 @@ function finishTextures(){
   c.putImageData(im,0,0)
  });
  for(const mat of [textures.slab,textures.brick,textures.granite,textures.asphalt])mat.anisotropy=Math.min(8,renderer.capabilities?.getMaxAnisotropy?.()||4);
- textures.court=proceduralTexture(512,512,(c,w,h)=>{c.fillStyle='#964542';c.fillRect(0,0,w,h);for(let i=0;i<36500;i++){c.fillStyle=i%2?'#260d0e28':'#f2987b24';c.fillRect(noise01()*w,noise01()*h,1.7,1.7)}});
+ textures.court=proceduralTexture(512,512,(c,w,h)=>{c.fillStyle='#a64647';c.fillRect(0,0,w,h);for(let i=0;i<36500;i++){c.fillStyle=i%2?'#260d0e28':'#f2987b24';c.fillRect(noise01()*w,noise01()*h,1.7,1.7)}});
  const render=proceduralTexture(1024,1024,(c,w,h)=>{c.fillStyle='#edeae0';c.fillRect(0,0,w,h);c.globalAlpha=.26;c.drawImage(textures.earth.image,0,0,w,h)});textures.wall=render;
  reflectivePane.onBeforeCompile=s=>{
   s.uniforms.envSky={value:textures.sky};s.uniforms.evening=eveningFactor;
@@ -2766,10 +2858,12 @@ function groundFinish(mat,isGrass){
     diffuseColor.rgb*=mix(.84,1.13,larger)*mix(.90,1.08,repair);
     // Sparse, short hairline fissures, warped and interrupted by weathering.
     float ridge=abs(streetNoise(street*.72+vec2(streetNoise(street*2.4),streetNoise(street*3.1))*.25)-.5);
-    float fissure=(1.-smoothstep(.003,.013,ridge))*smoothstep(.56,.78,streetNoise(street*.32))*smoothstep(.23,.68,grain);
+    float fissure=(1.-smoothstep(.003,.021,ridge))*smoothstep(.56,.78,streetNoise(street*.32))*smoothstep(.23,.68,grain);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.47,fissure*.71);
     float resurfaced=smoothstep(.64,.72,repair)*smoothstep(.48,.62,larger);
-    diffuseColor.rgb*=1.-.11*resurfaced;
+    diffuseColor.rgb*=1.-.18*resurfaced;
+    float aggregate=smoothstep(.58,.82,grain)*smoothstep(.40,.72,larger);
+    diffuseColor.rgb+=vec3(.013,.012,.011)*aggregate;
    `:''}
 
    ${isGrass?`float patchy=.61*sin(yardPos.x*.53+sin(yardPos.z*.46))*cos(yardPos.z*.41)+.39*sin(yardPos.z*1.8+yardPos.x*.65);
