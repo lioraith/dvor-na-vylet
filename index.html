@@ -3,7 +3,7 @@
 #view{position:fixed;inset:0;width:100%;height:100%;outline:none}#loading{position:fixed;inset:0;background:#182829;display:grid;place-content:center;font-size:clamp(22px,4vw,50px);font-weight:900;z-index:20}
 .overlay{position:fixed;inset:0;display:grid;place-content:center;background:#10202eaa;backdrop-filter:blur(4px);padding:15px;z-index:5}.panel{max-width:680px;width:min(680px,95vw);max-height:95vh;overflow:auto;background:#14282de8;border:1px solid #d8dedd38;border-radius:22px;padding:24px;box-shadow:0 16px 70px #0008}.hero{letter-spacing:.08em;color:#d7e96a;font-weight:900;font-size:clamp(30px,6vw,59px);line-height:1.04;margin:7px 0 5px}.muted{color:#b8c6c5;font-size:14px;line-height:1.45}.small{font-size:11px;color:#c7ceca}h2{margin:10px 0 8px;font-size:22px}.pick{display:flex;gap:7px;flex-wrap:wrap}.pick button{flex:1;white-space:nowrap;padding:10px 8px}.pick span{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 7px;border:2px solid #f2e3c4}.main{background:#dce76c;color:#17272b;width:100%;padding:15px;font-size:20px;margin-top:16px;letter-spacing:.04em}.header{display:flex;gap:7px;flex-wrap:wrap;position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;z-index:3;align-items:center}.profile{display:flex;gap:7px;align-items:center;margin-left:auto;color:#fff1c8;text-shadow:0 1px 3px #000;font-weight:800}.stats{position:fixed;top:65px;left:15px;color:#fff;text-shadow:0 2px 4px #000;font-weight:800;z-index:3}.mini{position:fixed;top:107px;left:12px;width:165px;height:165px;border:2px solid #142329;border-radius:12px;background:#263b3d;z-index:3;box-shadow:0 2px 12px #0006}.toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);background:#13272de9;padding:12px 20px;border:1px solid #dce76c90;color:#e8efb5;font-size:21px;font-weight:800;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:4;border-radius:12px;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}#places{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}#places button{font-size:13px}
 #fullmap{display:flex;justify-content:flex-end;align-items:center;padding:14px;background:#111b2455;backdrop-filter:none}#mapPanel{max-width:47vw;background:#172c31f2;padding:12px;border-radius:15px;border:1px solid #e8f4db60;box-shadow:0 8px 32px #0008;max-height:94vh}.maptitle{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px;font-weight:800;margin-bottom:8px}#blueprint{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:7px}.help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:9px 14px;background:#1d2937aa;border-radius:12px;font-size:12px;text-align:center;white-space:nowrap;z-index:3}
-#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:4}.dpad,.actions{position:absolute;bottom:20px;pointer-events:auto;display:grid;gap:8px;grid-template-columns:repeat(3,58px)}.dpad{left:15px}.actions{right:12px;grid-template-columns:repeat(2,66px)}#touch button{height:52px;font-size:22px;background:#22333ebc;border-color:#cbd2c950}#touch button:active{background:#dce76c;color:#202d30}.empty{visibility:hidden}
+#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:4}.dpad,.actions{position:absolute;bottom:20px;pointer-events:auto;display:grid;gap:8px;grid-template-columns:repeat(3,58px)}.dpad{left:15px}.actions{right:12px;grid-template-columns:repeat(2,66px)}#touch .control{height:52px;font-size:22px;background:#22333ebc;border-color:#cbd2c950}#touch .control.pressed{background:#dce76c;color:#202d30}.empty{visibility:hidden}
 @media (pointer:coarse),(max-width:770px){#touch{display:block}.mini{width:115px;height:115px;top:112px}.header{gap:4px}.header button{font-size:11px;padding:8px 9px}.profile{font-size:12px}.stats{top:78px;font-size:12px}.help{display:none}#mapPanel{max-width:95vw;width:min(510px,95vw)}#fullmap{justify-content:center}.panel{padding:17px}.hero{font-size:36px}.pick button{font-size:12px}.toast{top:24%;font-size:16px}}@media(max-height:480px){.panel{max-height:95vh}.hero{font-size:31px}.main{margin-top:7px;padding:10px}.pick span{width:20px;height:20px;margin-bottom:3px}.mini{width:100px;height:100px;top:100px}}
 
 :root{--paper:#f8f5ed;--sun:#ffcb64;--glass:#12231fec}
@@ -47,7 +47,7 @@ button:focus-visible{outline-color:var(--sun)}
 #places button{font-size:14px;padding:11px 6px}
 #touch{touch-action:none}
 #touch .actions,#touch .dpad{gap:5px;bottom:max(15px,env(safe-area-inset-bottom))}
-#touch button{border-radius:50%;touch-action:none;padding:5px;font-family:Arial}
+#touch .control{border-radius:50%;touch-action:none;padding:5px;font-family:Arial}
 #touch .dpad{grid-template-columns:repeat(3,50px)}
 #touch .actions{grid-template-columns:repeat(2,54px)}
 @media(max-width:1000px){.help{display:none}#menu{padding-left:3vw}}
@@ -80,7 +80,7 @@ button:focus-visible{outline-color:var(--sun)}
 
 [hidden]{display:none!important}
 #touch #switchTrick{grid-column:1/-1;border-radius:18px;font:600 12px "Segoe UI",sans-serif;height:40px;background:#102821e8;color:#ffda8d}
-#touch button.pressed,#touch #trick:active{background:#ffcb64;color:#162720}
+#touch .control.pressed,#touch #trick:active{background:#ffcb64;color:#162720}
 #drivePad{touch-action:none}
 #drivePad .empty{visibility:visible;pointer-events:auto;font:600 19px/1 Arial;align-self:center;text-align:center;color:#ffffffbc;text-shadow:0 1px 4px #000}
 #drivePad .empty:first-child:after{content:'↖'}#drivePad .empty:nth-child(3):after{content:'↗'}
@@ -93,7 +93,7 @@ button:focus-visible{outline-color:var(--sun)}
  .profile{gap:3px}
  #touch .actions{right:max(10px,env(safe-area-inset-right))}
  #touch .dpad{left:max(10px,env(safe-area-inset-left))}
- #touch button:hover:not(.pressed):not(:active){background:#12241fcc;color:white}
+ 
  #touch #trick{background:#ffcb64;color:#132822}
  .stats{top:calc(58px + env(safe-area-inset-top));bottom:auto;left:max(10px,env(safe-area-inset-left));height:auto;font-size:12px}
  .mini{top:calc(58px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));left:auto;bottom:auto;width:88px;height:88px}
@@ -101,7 +101,7 @@ button:focus-visible{outline-color:var(--sun)}
 }
 @media(max-width:470px){#fps,#fullscreen{display:none}.header{gap:2px}.header button{padding:8px 5px}}
 @media(max-width:350px){#clearHUD{display:none}#touch .dpad{grid-template-columns:repeat(3,41px)}}
-@media(max-height:420px){.mini{width:61px;height:61px}#touch button{height:44px}#touch #switchTrick{height:33px}}
+@media(max-height:420px){.mini{width:61px;height:61px}#touch .control{height:44px}#touch #switchTrick{height:33px}}
 
 /* Compact numbered map legend; no tiny overlapping labels or letterboxed canvas. */
 #blueprint{max-height:none;height:auto;object-fit:fill;cursor:crosshair}
@@ -147,7 +147,7 @@ button:focus-visible{outline-color:var(--sun)}
 .moving #knob:after{background:#ffc866}
 #drivePad.stick:before,#drivePad.stick:after{content:'⌃';position:absolute;left:0;width:100%;top:5%;text-align:center;font:700 24px/1 Arial;color:#fff9dfc2}
 #drivePad.stick:after{transform:rotate(180deg);bottom:5%;top:auto}
-#touch .actions button{min-height:44px}
+#touch .actions .control{min-height:44px}
 }
 
 #touch #pedal,#touch #brake,#skills{display:none}
@@ -155,25 +155,41 @@ button:focus-visible{outline-color:var(--sun)}
  #touch.split{--btn:clamp(48px,min(16vw,16vh),68px);--gap:7px;--edge:max(14px,env(safe-area-inset-bottom))}
  #touch.split #drivePad,#touch.split #pedals,#touch.split #skills{display:grid;gap:var(--gap);grid-template-columns:repeat(2,var(--btn));bottom:var(--edge)}
  #touch.split #drivePad>*:not([data-key=a]):not([data-key=d]),#touch.split #trick,#touch.split #switchTrick{display:none}
- #touch.split #drivePad button,#touch.split #pedals button{display:block;height:var(--btn);font:600 29px/1 Arial;border:1px solid #fff7;box-shadow:0 3px 10px #172e3438}
+ #touch.split #drivePad .control,#touch.split #pedals .control{display:grid;height:var(--btn);font:600 29px/1 Arial;border:1px solid #fff7;box-shadow:0 3px 10px #172e3438}
  #touch.split #pedal{grid-area:1/2;background:#ffce77;color:#1a3029}
  #touch.split #brake{grid-area:2/2}
  #touch.split #hop{grid-area:1/1/3/2;align-self:center;background:#27594dec}
- #touch.split #pedals button.pressed{background:#ffecb0;color:#132521;transform:scale(.93)}
+ #touch.split #pedals .control.pressed{background:#ffecb0;color:#132521;transform:scale(.93)}
  #touch.split #skills{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(var(--edge) + var(--btn) + 11px);pointer-events:auto;grid-template-columns:repeat(2,max(var(--btn),71px));gap:5px}
- #touch.split #skills button{font:700 11px/1 Arial;height:44px;padding:0;border-radius:14px;background:#132821c9;color:#ffdf9e}
- #touch.split #skills button:active{color:#133028;background:#ffcb64}
+ #touch.split #skills .control{font:700 11px/1 Arial;height:44px;padding:0;border-radius:14px;background:#132821c9;color:#ffdf9e}
+ #touch.split #skills .control:active{color:#133028;background:#ffcb64}
 }
 @media(max-height:410px){body:has(#touch.split) .mini{top:55px;left:auto;right:10px}body:has(#touch.split) .stats{top:49px}}
 #touch.split #pedals #switchTrick,#touch.split #pedals #trick{display:none}
 
 
-/* Apply directly to native buttons too: WebKit may override body selection. */
+/* Suppress WebKit selection on control surfaces. */
 #touch, #touch *, #view, #hud button, #exitQuiet {
  -webkit-user-select:none !important; user-select:none !important;
  -webkit-touch-callout:none; -webkit-user-drag:none;
  -webkit-tap-highlight-color:transparent; touch-action:none;
 }
+
+#touch .control{box-sizing:border-box;display:grid;place-items:center;align-content:center;text-align:center;color:#fff;border:1px solid #ffffff55;cursor:default;-webkit-appearance:none;appearance:none;line-height:1}
+#touch .control svg{display:block;width:27px;height:27px;margin:auto;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#touch .control:not([data-key])::before{content:attr(data-glyph);pointer-events:none}
+#touch .control[data-key]{background:#132b34d9}
+#touch .control[data-key].pressed{background:#ffd07a;color:#162620}
+#touch #drivePad.stick .control,#touch:not(.split) #pedal,#touch:not(.split) #brake{display:none}
+#touch #drivePad .empty::after{content:none}
+#touch #drivePad:not(.stick):not(:empty) .empty{background:transparent}
+#touch.split #pedals #pedal:not(.pressed){background:#f4c670;color:#192922}
+#touch.split #pedals #pedal.pressed{background:#fff1c0}
+#touch.split #pedals #hop.pressed{background:#ffdc89}
+#touch #switchTrick{font-size:12px}
+#touch #drivePad.stick::before,#touch #drivePad.stick::after{content:"";width:8px;height:8px;left:calc(50% - 5px);border-top:2px solid #fff9dfc2;border-left:2px solid #fff9dfc2;transform:rotate(45deg)}
+#touch #drivePad.stick::after{transform:rotate(225deg)}
+
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Трёхмерная историческая реконструкция Берислава"></canvas><div id="loading">БЕРИСЛАВ • 2021<br><small>Загружаем парк…</small></div>
 <div id="menu" class="overlay" hidden><div class="panel"><div class="eyebrow">ХЕРСОНСКАЯ ОБЛАСТЬ　/　2021</div>
@@ -187,7 +203,7 @@ button:focus-visible{outline-color:var(--sun)}
 <div id="hud" hidden><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">План</button><button id="nextPlace">Место</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 V · центр　 Q · транспорт　 E 360°　 F бэкфлип　 G фронтфлип　 T родео　 Пробел · прыжок　 H · вид</div></div>
 <button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><button id="fastMode" title="Адаптивное разрешение для экранов с высокой частотой">Цель 120 FPS</button><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
 <div id="fullmap" class="overlay" hidden><div id="mapPanel"><div class="maptitle">ПЛАН БЕРИСЛАВА · СЕВЕР СВЕРХУ<button id="mapClose" aria-label="Закрыть карту">×</button></div><canvas id="blueprint" width="620" height="570" aria-label="Карта с пронумерованными местами"></canvas><div class="mapList"><div id="mapNear" aria-live="polite"></div><div id="mapPlaces" aria-label="Выбрать место"></div></div><p class="small mapnote">Нажми на номер или название места. Расстояния приблизительные, по прямой. План соответствует игровой геометрии, но отдельные исторические размеры и привязки оценочные. © OpenStreetMap contributors · <a style="color:#dce76c" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">источник картографии</a>. Детали реконструированы по довоенным изображениям. Дальний фон за границей игровой карты условный.</p></div></div>
-<div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><button data-key="w">↑</button><span class="empty"></span><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div id="skills"><button id="spin360">360°</button><button id="rodeo">Родео</button><button id="backflip">Бэкфлип</button><button id="frontflip">Фронтфлип</button></div><div class="actions" id="pedals"><button id="pedal" data-key="w" aria-label="Разгон">↑</button><button id="brake" data-key="s" aria-label="Тормоз и задний ход">↓</button><button id="switchTrick" aria-label="Сменить трюк">360° ›</button><button id="hop" aria-label="Прыжок" data-key=" ">↟</button><button id="trick" aria-label="Трюк">⟳</button></div></div>
+<div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="w" aria-label="Вперёд" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="a" aria-label="Налево" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(-90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="s" aria-label="Назад" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="d" aria-label="Направо" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div></div><div id="skills"><div role="button" class="control" draggable="false"  id="spin360" aria-label="360°" data-glyph="360°"></div><div role="button" class="control" draggable="false"  id="rodeo" aria-label="Родео" data-glyph="Родео"></div><div role="button" class="control" draggable="false"  id="backflip" aria-label="Бэкфлип" data-glyph="Бэкфлип"></div><div role="button" class="control" draggable="false"  id="frontflip" aria-label="Фронтфлип" data-glyph="Фронтфлип"></div></div><div class="actions" id="pedals"><div role="button" class="control" draggable="false"  id="pedal" data-key="w" aria-label="Разгон" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="brake" data-key="s" aria-label="Тормоз и задний ход" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="switchTrick" aria-label="Сменить трюк" data-glyph="360° ›"></div><div role="button" class="control" draggable="false"  id="hop" aria-label="Прыжок" data-key=" " data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16M7 4H25"/></svg></div><div role="button" class="control" draggable="false"  id="trick" aria-label="Трюк" data-glyph="⟳"></div></div></div>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -639,6 +655,12 @@ function rod(c,a,b,r){const v=new T.Vector3(...b).sub(new T.Vector3(...a)),p=new
 function finishBatch(){for(const {geo,items,glass} of batches.values()){let m=new T.InstancedMesh(geo,glass?reflectivePane:sharedDetails,items.length);items.forEach(([mat,col],i)=>{m.setMatrixAt(i,mat);m.setColorAt(i,col)});m.computeBoundingSphere();staticGroup.add(m)}batches.clear()}
 function shape(P){return new T.Shape(P.map(p=>new T.Vector2(X(p[0]),-Z(p[1]))))}
 const groundLayers=new Map();
+// Texture footprint in metres. Every path, patch and ramp uses the same park-local grid.
+function groundUV(tex,x,z,unit=4){
+ const pitch=tex?.metres;
+ if(!pitch)return [x/unit,z/unit];
+ return [(x*hc-z*hs)/pitch[0],(x*hs+z*hc)/pitch[1]]
+}
 function flatPoly(P,height,mat,unit=3){
  // Positive depth bias on lower strata only. Keep surface textures in world coordinates.
  const layer=height<-.02?12:height<0?9:height<.01?7:height<.02?5:height<.024?4:height<.026?3:height<.029?2:0;
@@ -650,7 +672,7 @@ function flatPoly(P,height,mat,unit=3){
   }
   mat=groundLayers.get(k)
  }
-const g=new T.ShapeGeometry(shape(P)),uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/unit,-pos.getY(i)/unit);const o=addMesh(g,mat,0,height,0);o.rotation.x=-PI/2;o.userData.paved=true;return o}
+const g=new T.ShapeGeometry(shape(P)),uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,...groundUV(mat.map,pos.getX(i),-pos.getY(i),unit));const o=addMesh(g,mat,0,height,0);o.rotation.x=-PI/2;o.userData.paved=true;return o}
 function linePoly(a,b,w){const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z)||1,dx=(v-z)*w*.5/d,dz=-(u-x)*w*.5/d;return [[x+dx,z+dz],[u+dx,v+dz],[u-dx,v-dz],[x-dx,z-dz]].map(p=>UV(...p))}
 function road(p,w,mat,y){
  for(let i=1;i<p.length;i++)if(minSeg(p[i],p[i-1],p[i-1])>.001)flatPoly(linePoly(p[i-1],p[i],w),y,mat,3.8);
@@ -940,7 +962,11 @@ function musicFacadeEdge(a,i,e){const {x,z,u,v,d,nx,nz,tx,tz,yaw}=e,cx=(x+u)/2,c
 function musicRoof(a){const pts=a.p.map(M);const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cz=pts.reduce((s,p)=>s+p[1],0)/pts.length,verts=[];for(let i=0;i<pts.length;i++){let P=pts[i],Q=pts[(i+1)%pts.length];verts.push(P[0],a.h+.04,P[1],Q[0],a.h+.04,Q[1],cx,a.h+1.1,cz)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals();addMesh(g,new T.MeshLambertMaterial({color:0x704e49,side:T.DoubleSide}))}
 function buildHouse(a){
  const poly=a.p,h=a.h, g=new T.ExtrudeGeometry(shape(poly),{depth:h,bevelEnabled:false}),pos=g.attributes.position,uv=g.attributes.uv;
- for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/4.2,uv.getY(i)/4.2);
+ // Project along each actual wall tangent instead of its longest world axis.
+ for(let i=g.groups[1].start;i<uv.count;i++){
+  const n=g.attributes.normal;
+  uv.setXY(i,(pos.getX(i)*n.getY(i)-pos.getY(i)*n.getX(i))/3.5,pos.getZ(i)/3.5)
+ }
  const obj=addMesh(g,[colored(a.roof),surfaceMat('wall',a.wall)],0,0,0);obj.rotation.x=-PI/2;collisions.push({poly});
  const area=poly.reduce((sum,p,i)=>{let q=poly[(i+1)%poly.length];return sum+p[0]*q[1]-q[0]*p[1]},0),side=Math.sign(area);
  let longest={len:0};
@@ -1421,6 +1447,7 @@ async function makeWorld(){
  const names=['trees','grass','asphalt','paving','wall','sky'];await Promise.all(names.map(async(n,i)=>textures[n]=await texture(ASSETS[i])));
  textures.earth=textures.wall;
  prepareDetailedTextures();finishTextures();
+ for(const [name,size] of Object.entries({slab:[3.6,4],brick:[4.6,3.2],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[2.5,2.5],earth:[2.8,2.8]}))textures[name].metres=size;
  const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d');k.strokeStyle='#496f60';k.lineWidth=1.3;for(let i=0;i<64;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,64);k.moveTo(0,i);k.lineTo(64,i);k.stroke()}const nm=new T.CanvasTexture(cv);nm.wrapS=nm.wrapT=T.RepeatWrapping;nm.repeat.set(29,5);mats.net=new T.MeshBasicMaterial({map:nm,transparent:true,opacity:.69,depthWrite:false,side:T.DoubleSide,color:0x344e41,forceSinglePass:true});
  const dome=addMesh(new T.SphereGeometry(1000,64,32),new T.MeshBasicMaterial({map:textures.sky,side:T.BackSide,fog:false}),0,-20,0);dome.frustumCulled=false;skyShader(dome);
  buildTerrain();buildDistantTown();buildCrossing();for(const b of PLAN.buildings){foundation=['culture','music'].includes(b.id)?hallTop:0;buildHouse(b);foundation=0}playPark();courtyardFront();plazaLandscape();historicRuin();quarterDetails();fillTrees();
@@ -1441,7 +1468,7 @@ function prepareDetailedTextures(){
  textures.brick=proceduralTexture(1024,1024,(q,w,h)=>{q.fillStyle='#6e6863';q.fillRect(0,0,w,h);for(let y=0;y<28;y++)for(let x=-1;x<29;x++){let a=(x+(y%2)*.5)*36.6,b=y*36.6;let c=rand();q.fillStyle=c>.88?'#b8a064':c>.76?'#93856b':['#777879','#777670','#686b70','#858079','#8b8580','#716b6f'][Math.floor(rand()*6)];q.beginPath();q.roundRect(a+1,b+1,34,34,2);q.fill();q.fillStyle='#ffffff25';q.fillRect(a+3,b+3,30,1)}for(let i=0;i<48000;i++){q.fillStyle=i%2?'#3f342523':'#f6edd225';q.fillRect(rand()*w,rand()*h,1+rand()*2,1+rand()*2)}});
  textures.rubber=proceduralTexture(512,512,(q,w,h)=>{q.fillStyle='#354c45';q.fillRect(0,0,w,h);for(let y=0;y<5;y++)for(let x=0;x<5;x++){q.fillStyle=(x+y)%2?'#57806a':'#ae554b';q.fillRect(x*102.4+1,y*102.4+1,100.4,100.4)}for(let i=0;i<14000;i++){q.fillStyle=i%2?'#222b2c22':'#dedbd21c';q.fillRect(rand()*w,rand()*h,1.4,1.3)}});
  textures.wall=proceduralTexture(512,512,(q,w,h)=>{q.fillStyle='#e2dfd5';q.fillRect(0,0,w,h);for(let i=0;i<37000;i++){q.fillStyle=['#9c978721','#fff7e52b','#a8a29416','#c6c0ad37'][i%4];q.fillRect(rand()*w,rand()*h,1+rand()*4,1+rand()*5)}for(let i=0;i<400;i++){q.fillStyle='#aaa18a10';q.beginPath();q.ellipse(rand()*w,rand()*h,3+rand()*10,2+rand()*8,rand()*TAU,0,TAU);q.fill()}});
- textures.grass=proceduralTexture(1024,1024,(q,w,h)=>{q.drawImage(textures.grass.image,0,0,w,h);let im=q.getImageData(0,0,w,h),a=im.data;for(let i=0;i<a.length;i+=4){let L=a[i]*.31+a[i+1]*.58+a[i+2]*.11;let x=(i/4)%w,y=Math.floor(i/4/w);let mix=(Math.sin(x*.012+Math.sin(y*.009))*Math.cos(y*.013)+1)*.5;let n=(L-128)*.50;a[i]=clamp(83+mix*24+n,0,255);a[i+1]=clamp(121+mix*21+n,0,255);a[i+2]=clamp(64+mix*15+n,0,255)}q.putImageData(im,0,0);for(let i=0;i<24000;i++){let x=rand()*w,y=rand()*h;q.strokeStyle=['#68844344','#9eae6755','#354a2a65','#b2aa6b35'][i%4];q.lineWidth=.7;q.beginPath();q.moveTo(x,y);q.lineTo(x+(rand()-.5)*2,y-3-rand()*3);q.stroke()}});
+ textures.grass=proceduralTexture(1024,1024,(q,w,h)=>{q.drawImage(textures.grass.image,0,0,w,h);let im=q.getImageData(0,0,w,h),a=im.data;for(let i=0;i<a.length;i+=4){let L=a[i]*.31+a[i+1]*.58+a[i+2]*.11;let x=(i/4)%w,y=Math.floor(i/4/w);let mix=(Math.sin(TAU*x/w+Math.sin(TAU*y/h))*Math.cos(2*TAU*y/h)+1)*.5;let n=(L-128)*.50;a[i]=clamp(88+mix*11+n,0,255);a[i+1]=clamp(122+mix*10+n,0,255);a[i+2]=clamp(65+mix*9+n,0,255)}q.putImageData(im,0,0);for(let i=0;i<24000;i++){let x=rand()*w,y=rand()*h;q.strokeStyle=['#68844344','#9eae6755','#354a2a65','#b2aa6b35'][i%4];q.lineWidth=.7;q.beginPath();q.moveTo(x,y);q.lineTo(x+(rand()-.5)*2,y-3-rand()*3);q.stroke()}});
 }
 function oldParkSign(){
  // The archive shows a white Cyrillic "Я ♥ БЕРИСЛАВ" on a low green foundation
@@ -1819,7 +1846,7 @@ function buildHallGround(){
   if([l,r].every(u=>deck(u,a)===0&&deck(u,b)===0))continue;
   for(let [u,d] of [[l,a],[l,b],[r,b],[r,a]]){
    const [x,z]=M(hallAt(u,d));const height=deck(u,d);
-   pos.push(x,(u<=-37||d<=-78?.016:.035)+height,z);uv.push(u/3.5,d/3.5)
+   pos.push(x,(u<=-37||d<=-78?.016:.035)+height,z);uv.push(...groundUV(mat.map,x,z))
   }
   idx.push(n,n+1,n+2,n,n+2,n+3)
  }
@@ -1938,7 +1965,7 @@ function smallStairways(){
   const v=[],uv=[],idx=[];
   for(const d of [-run,0,depth])for(const u of [-w/2-.33,-w/2,w/2,w/2+.33]){
    const [x,z]=pt(u,d);
-   v.push(x,.036+shortHeight(x,z),z);uv.push(u/3,d/3)
+   v.push(x,.036+shortHeight(x,z),z);uv.push(...groundUV(n===2?textures.slab:textures.paving,x,z))
   }
   for(const k of [0,1,2,4,6])idx.push(k,k+4,k+1,k+1,k+4,k+5);
   const g=new T.BufferGeometry();
@@ -1990,7 +2017,7 @@ function makeRiverApproach(){
   for(const [i,u] of [-1.825,-1.395,1.395,1.825].entries()){
    const [x,z]=M(parkAt(u,d)),k=4*j+i;
    vertices.push(x,.024+riverCrown(u,d),z);
-   coords.push(u/3.8,d/3.8);
+   coords.push(...groundUV(textures.brick,x,z));
    if(i<3&&j<32)idx.push(k,k+4,k+1,k+1,k+4,k+5)
   }
  }
@@ -2010,7 +2037,7 @@ function makeTerrace(){
   for(let j=0;j<=46;j++){
    let u=i*.25,d=j<34?-36+j*32/34:j===34?-4:j===35?-1.72:-1.72+(j-35)*.344;
    const [x,z]=M(around(C,u,d,a));
-   v.push(x,.039+terraceHeight(x,z),z);uv.push(u/4,d/4);
+   v.push(x,.039+terraceHeight(x,z),z);uv.push(...groundUV(textures.asphalt,x,z));
    if(i<53&&j<46&&(Math.abs(u+.125)>9.25||j<35)){
     const n=(i+53)*47+j;tris.push(n,n+1,n+47,n+47,n+1,n+48)
    }
@@ -2626,17 +2653,19 @@ function paverTexture(kind){
  const pat=proceduralTexture(N,N,(ctx,w,h)=>{
   ctx.fillStyle=pale?'#948c80':'#514e49';ctx.fillRect(0,0,w,h);
   const du=w/n,dv=h/m;
-  let tileSeed=3679;
+  let tileSeed=3679,wrapColor;
   const tileRand=()=>((tileSeed=Math.imul(tileSeed,1664525)+1013904223>>>0)/4294967296);
   for(let i=0;i<m;i++)for(let j=-1;j<=n;j++){
    let x=(j+(i%2)*.5)*du,y=i*dv,t=noise01();
-   let c=pale?166+Math.floor(t*33):97+Math.floor(t*47);
+   let c=pale?168+Math.floor(t*22):105+Math.floor(t*34);
    // Historical park close view (album published Feb 2021): charcoal-grey
    // mixed with warm brown blocks, scattered ochre. Colours are estimated,
    // procedurally reconstructed; photograph itself is not a texture.
    let yellow=!pale&&noise01()<.115;
    const base=pale?[c+4,c+2,c-6]:t<.25?[c+13,c+5,c-5]:t>.72?[c-3,c+2,c+7]:[c+4,c+2,c-1];
    ctx.fillStyle='rgb('+(yellow?[c+43,c+24,c-22]:base)+')';
+   if(j===-1)wrapColor=ctx.fillStyle;
+   if(j===n-1&&i%2)ctx.fillStyle=wrapColor;
    ctx.beginPath();ctx.roundRect(x+.92,y+.92,du-1.8,dv-1.8,1.85);ctx.fill();
    ctx.fillStyle='#f5f3e341';ctx.fillRect(x+1.8,y+1.3,du-3,1.7);
    ctx.fillStyle='#261d1940';ctx.fillRect(x+2,y+dv-2.6,du-4,1.27);
@@ -2890,7 +2919,7 @@ function lightPark(){
   if(!o.isMesh||grassTiles.includes(o)||o===skyDome)return;
   o.castShadow=!o.userData.paved&&o.material!==window.wave&&!o.material.isShaderMaterial;
   o.receiveShadow=true;
-  if(o.userData.paved&&o.material.map)groundFinish(o.material,o.material.map===textures.grass)
+  if((o.userData.paved||o.material.map?.metres)&&o.material.map)groundFinish(o.material,o.material.map===textures.grass)
  });
  setWeather(false);
  // Panorama and overhead are outside the local shadow frustum. A thin tree line closes the water horizon.
@@ -3576,7 +3605,7 @@ function bind(){
  let chosen=0;
  function caption(){
   $('trick').hidden=$('switchTrick').hidden=state.ride===4;
-  $('switchTrick').textContent=stunts[chosen]+'  ›';
+  $('switchTrick').dataset.glyph=stunts[chosen]+'  ›';
  }
  refreshStunts=caption;caption();
  $('switchTrick').onclick=()=>{chosen=(chosen+1)%4;caption()};
@@ -3618,6 +3647,9 @@ function bind(){
  const pad=$('drivePad'),knob=$('knob');
  // Restrict native gesture suppression to the driving surface. Menu and map still scroll.
  const controls=$('touch');
+ // No selectable text or native button under a held thumb. Keep the map outside this guard.
+ controls.addEventListener('touchmove',e=>{if(state.mode==='play'&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+ controls.addEventListener('touchcancel',()=>clearInputs(),{passive:true});
  for(const ev of ['selectstart','dragstart','contextmenu'])controls.addEventListener(ev,e=>e.preventDefault(),true);
  controls.addEventListener('touchstart',e=>{
   if(state.mode==='play'&&e.cancelable&&e.target.closest('#drivePad,#pedal,#brake,#hop,#skills'))e.preventDefault()
@@ -3674,7 +3706,7 @@ function bind(){
    else{held.set(e.pointerId,[' ']);sync();takeOff(false);jumpKey=true}
   });
   b.addEventListener('pointermove',e=>{if(!held.has(e.pointerId))return;if(b===pad)driveTouch(e);else if(split)pedalTouch(e)});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(owner===e.pointerId)resetStick();held.delete(e.pointerId);sync()})
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(owner===e.pointerId)resetStick();if(held.delete(e.pointerId))sync()})
  }
  const view=$('view'), fingers=new Map();
  let pinch=0,tapAt=-1e4,tapX=0,tapY=0;
