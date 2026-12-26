@@ -167,6 +167,13 @@ button:focus-visible{outline-color:var(--sun)}
 @media(max-height:410px){body:has(#touch.split) .mini{top:55px;left:auto;right:10px}body:has(#touch.split) .stats{top:49px}}
 #touch.split #pedals #switchTrick,#touch.split #pedals #trick{display:none}
 
+
+/* Apply directly to native buttons too: WebKit may override body selection. */
+#touch, #touch *, #view, #hud button, #exitQuiet {
+ -webkit-user-select:none !important; user-select:none !important;
+ -webkit-touch-callout:none; -webkit-user-drag:none;
+ -webkit-tap-highlight-color:transparent; touch-action:none;
+}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Трёхмерная историческая реконструкция Берислава"></canvas><div id="loading">БЕРИСЛАВ • 2021<br><small>Загружаем парк…</small></div>
 <div id="menu" class="overlay" hidden><div class="panel"><div class="eyebrow">ХЕРСОНСКАЯ ОБЛАСТЬ　/　2021</div>
@@ -2935,7 +2942,7 @@ function placeLighting(cam){
   const landmark=nearest.findIndex(v=>v.landmark&&distance(v)<45*45);if(landmark>=3)nearest.splice(0,0,nearest.splice(landmark,1)[0]);
   for(const [i,l] of nightLights.entries()){const v=nearest[i];if(v){l.position.set(...v.p);l.color.setHex(v.color);l.distance=v.range;l.intensity=v.power}else l.intensity=0}
  }
- if(Math.hypot(x-lastShadow.x,z-lastShadow.y)>14){
+ if(Math.hypot(x-lastShadow.x,z-lastShadow.y)>(quality===3?20:14)){
   lastShadow.set(x,z);sun.position.set(x-72,86,z-49);sun.target.position.set(x,0,z);
   renderer.shadowMap.needsUpdate=true;
  }
@@ -2952,6 +2959,8 @@ function placeLighting(cam){
 // Keep world UVs and normals. Water, transparency, animated meshes and instanced
 // geometry stay independent. Bins are local so frustum culling still works.
 let detailBins=[];
+// Same metre-scale bounds, fewer faces for repeated leaves, berries and thin rods.
+const fastShapes=new Map([[unitSmallSphere,new T.IcosahedronGeometry(1,0)],[unitSphere,new T.SphereGeometry(1,7,5)],[unitCylinder,new T.CylinderGeometry(1,1,1,6)]]);
 function optimizePark(){
  const bins=new Map();
  staticGroup.updateMatrixWorld(true);
@@ -2991,7 +3000,7 @@ function optimizePark(){
   const b=g.boundingSphere.clone().applyMatrix4(o.matrix);
   if(b.radius>210)continue;
   const detail=o.geometry===unitCylinder||o.geometry===unitSphere||o.geometry===unitSmallSphere||o.geometry.type==='TubeGeometry';
-  detailBins.push({o,x:b.center.x,z:b.center.z,r:b.radius,detail})
+  detailBins.push({o,original:o.geometry,fast:o.isInstancedMesh?fastShapes.get(o.geometry):null,x:b.center.x,z:b.center.z,r:b.radius,detail})
  }
 }
 let visibilityKey='',lastEyeX=Infinity,lastEyeZ=Infinity;
@@ -3008,7 +3017,8 @@ function visibilityLOD(cam){
   item.mesh.visible=high;item.alternate.visible=visible&&!high;
  }
  for(let item of detailBins){
-  const l=item.r+(item.detail?(eco?65:quality===1?144:94):(eco?148:quality===1?325:217));
+  if(item.fast)item.o.geometry=quality===3&&!all?item.fast:item.original;
+  const l=item.r+(item.detail?(quality===3?52:eco?65:quality===1?144:94):(quality===3?132:eco?148:quality===1?325:217));
   item.o.visible=all||(item.x-x)**2+(item.z-z)**2<l*l
  }
  // Re-evaluate each tile in both directions. Previously a distant tile was
@@ -3361,7 +3371,7 @@ function clippedDistance(dx,dz,range,rise,eye){
   // Compare in a single world-height system. Buildings uphill can block
   // the camera even where their height relative to the rider is smaller.
   const hitX=state.x+dx*t,hitZ=state.z+dz*t;
-  const rayY=landHeight(state.x,state.z)+eye+t*rise/Math.max(.001,range);
+  const rayY=base+t*rise/Math.max(.001,range);
   if(rayY>landHeight(hitX,hitZ)+h)continue;
   out=Math.min(out,Math.max(0,t-.63))
  }
@@ -3498,7 +3508,7 @@ let highHz=false,quickFrames=0,slowWindows=0;let fpsFrames=0,fpsTime=0,lastFps=0
 function frame(ms){requestAnimationFrame(frame);const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if(document.hidden){last=0;return;}if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;if(quality===3&&elapsed<.0125&&++quickFrames>=8)highHz=true}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';if(quality===3&&state.mode==='play'&&ms-lastScaleChange>1800){
  const budget=highHz?120:60;
  slowWindows=lastFps<budget*.90?slowWindows+1:0;
- const next=slowWindows>=2?Math.max(.56,ratio-.075):lastFps>=budget*.985?Math.min(.94,ratio+.025):ratio;
+ const next=slowWindows>=2?Math.max(.56,ratio-.075):lastFps>=budget*.985&&ratio<.78&&ms-lastScaleChange>12000?Math.min(.78,ratio+.055):ratio;
  if(Math.abs(next-ratio)>.001){ratio=next;renderer.setPixelRatio(ratio);lastScaleChange=ms;slowWindows=0}
  }else if(!quality&&state.mode==='play'&&ms-lastScaleChange>2500){if(lastFps<49&&ratio>.72){ratio=Math.max(.72,ratio-.09);renderer.setPixelRatio(Math.max(.70,ratio));lastScaleChange=ms}else if(lastFps>56&&ratio<1){ratio=Math.min(1,ratio+.05);renderer.setPixelRatio(ratio);lastScaleChange=ms}}fpsFrames=fpsTime=0}
  if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>(quality===3?140:80)){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
@@ -3516,7 +3526,7 @@ function performTrick(index=0){
 function cinema(){clearInputs();document.body.classList.toggle('quiet')}
 function chooseQuality(i){
  quickFrames=slowWindows=fpsFrames=fpsTime=0;highHz=false;lastScaleChange=last;
- quality=i;ratio=[1,Math.min(1.6,Math.max(1.21,devicePixelRatio)),.76,.81][i];renderer.setPixelRatio(ratio);
+ quality=i;ratio=[1,Math.min(1.6,Math.max(1.21,devicePixelRatio)),.76,.78][i];renderer.setPixelRatio(ratio);
  $('quality').textContent=['Авто','Высокая','Лёгкая','До 120'][i];$('fastMode').classList.toggle('selected',i===3);renderer.shadowMap.needsUpdate=true;
  for(let b of grassTiles)b.visible=i!==2;
  idleDirty=true;try{localStorage.setItem('brslQuality',i)}catch{}
@@ -3588,6 +3598,12 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive()});
  window.addEventListener('resize',resize);
  const pad=$('drivePad'),knob=$('knob');
+ // Restrict native gesture suppression to the driving surface. Menu and map still scroll.
+ const controls=$('touch');
+ for(const ev of ['selectstart','dragstart','contextmenu'])controls.addEventListener(ev,e=>e.preventDefault(),true);
+ controls.addEventListener('touchstart',e=>{
+  if(state.mode==='play'&&e.cancelable&&e.target.closest('#drivePad,#pedal,#brake,#hop,#skills'))e.preventDefault()
+ },{capture:true,passive:false});
  let scheme='split',stick=true,split=false,owner=null;
  try{const v=localStorage.getItem('brslPad');if(['split','stick','buttons'].includes(v))scheme=v}catch{}
  function padStyle(){
@@ -3701,6 +3717,6 @@ function openLandmark(){
  if(new URLSearchParams(window.location?.search||'').get('map')==='1')mode('map');
  else $('view').focus();
 }
-makeWorld().then(()=>{bind();openLandmark();window.addEventListener('hashchange',openLandmark);$('loading').hidden=true;requestAnimationFrame(frame)}).catch(e=>{$('loading').textContent='Ошибка запуска: '+e.message;console.error(e)});
+makeWorld().then(()=>{bind();openLandmark();if(quality===3&&renderer.compile){cameraUpdate();placeLighting(camera);visibilityLOD(camera);renderer.compile(scene,camera)}window.addEventListener('hashchange',openLandmark);$('loading').hidden=true;requestAnimationFrame(frame)}).catch(e=>{$('loading').textContent='Ошибка запуска: '+e.message;console.error(e)});
 
 </script></body></html>
