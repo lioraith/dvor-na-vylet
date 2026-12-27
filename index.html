@@ -868,7 +868,10 @@ function surfaceMat(name,color=0xffffff){let k=name+':'+color;if(!mats[k]){
  const m=mats[k]=new T.MeshLambertMaterial({map:textures[name]||null,color,side:T.DoubleSide});
  if(name==='wall'){
   m.customProgramCacheKey=()=> 'plaster';
-  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',safeMap('vec3(.77,.75,.70)'))}
+  m.onBeforeCompile=s=>{
+   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',safeMap('vec3(.77,.75,.70)')+
+    '\n diffuseColor.rgb*=mix(vec3(.84,.81,.78),vec3(1.),smoothstep(.01,.21,vMapUv.y));\n')
+  }
  }
 }return mats[k]}
 function colored(c){const k='c'+c;return mats[k]||(mats[k]=new T.MeshLambertMaterial({color:c}))}
@@ -901,7 +904,14 @@ function groundUV(tex,x,z,unit=4){
  if(!pitch)return [x/unit,z/unit];
  return [(x*hc-z*hs)/pitch[0],(x*hs+z*hc)/pitch[1]]
 }
+const paintedGround=[];
 function flatPoly(P,height,mat,unit=3){
+ // Record only horizontal ground materials. Steps and banked paths use their own profiles.
+ const tex=mat.map;
+ if(tex&&[textures.slab,textures.asphalt,textures.brick,textures.quay,textures.waveStone,textures.rubber,textures.grass,textures.earth].includes(tex)){
+  const surface=tex===textures.asphalt?0:tex===textures.rubber?3:tex===textures.grass||tex===textures.earth?2:1;
+  paintedGround.push({poly:P,height:height+foundation,surface})
+ }
  // Positive depth bias on lower strata only. Keep surface textures in world coordinates.
  // Separate shallow layers even when the depth buffer rounds away millimetres.
  const layer=height<-.036?36:height<-.02?33:height<-.015?30:height<0?27:
@@ -2780,7 +2790,7 @@ const courtBeds=[
  [[-32.4,19.25],[-7.4,19.25],[-6.3,20.4],[-6.3,22.05],[-32.4,22.05]]
 ].map(a=>a.map(([u,d])=>hallAt(u,d)));
 function courtPlanting(){
- flatPoly(schoolEntry,.023,surfaceMat('brick'),3.8);
+ flatPoly(schoolEntry,.035,surfaceMat('brick'),3.8);
  flatPoly(westEntry,.035,surfaceMat('brick'),3.8);
  // Recessed grey edging between the planted margin and the main descent.
  for(const [a,b] of [[-22,-2.05],[2.05,23.3]]){
@@ -2962,7 +2972,7 @@ function installStudio(){
 }
 
 // Metres, seconds, radians. Sensor queries use the same paths as the visible ground.
-const terrainGrid=new Map(),objectGrid=new Map(),emptyCell=[],cellSize=10;
+const finishGrid=new Map(),terrainGrid=new Map(),objectGrid=new Map(),emptyCell=[],cellSize=10;
 const keyCell=(x,z)=>Math.floor(x/cellSize)*2048+Math.floor(z/cellSize);
 function indexArea(grid,a,p,r){
  let xx=p.map(q=>X(q[0])),zz=p.map(q=>Z(q[1]));
@@ -2972,7 +2982,9 @@ function indexArea(grid,a,p,r){
  }
 }
 function prepareMotion(){
- objectGrid.clear();terrainGrid.clear();
+ objectGrid.clear();terrainGrid.clear();finishGrid.clear();
+ for(const a of paintedGround)indexArea(finishGrid,a,a.poly,0);
+ for(const bin of finishGrid.values())bin.sort((a,b)=>b.height-a.height);
  for(const c of collisions)indexArea(objectGrid,c,c.poly||c.segment||[c.circle],(c.r||c.w||0)+.65);
  for(const [surface,list] of [[3,[rubberArea,field]],[1,landmarkPaving],[2,[...PLAN.lawns,...districtBeds,PLAN.heartBed]]])
   for(const poly of list)indexArea(terrainGrid,{poly,surface},poly,0);
@@ -2989,15 +3001,25 @@ function groundKind(x,z){
  if(Math.abs(x-hallX)<26&&pointIn(p,slopeGrass))return 2;
  if(Math.abs(x-hallX)<26&&pointIn(p,danceOutline))return 0;
  if(Math.abs(x-hallX)<96&&Math.abs(z-hallZ)<96){
-  const [u,d]=hallLocal(x,z);if(u< -31&&pointIn(p,westEntry))return 1;if(hallVerge(u,d)||d>=1.46&&d<=22.05&&courtBeds.some(b=>pointIn(p,b)))return 2;
-  if(u>32&&u<64&&pointIn(p,schoolEntry))return 1;
-  if(Math.abs(u)<=2.3&&d>=-18&&d<=7)return 1
+  const [u,d]=hallLocal(x,z);if(u< -31&&pointIn(p,westEntry))return 1;if(deck(u,d)>0&&hallVerge(u,d)||d>=1.46&&d<=22.05&&courtBeds.some(b=>pointIn(p,b)))return 2;
+
+  if(Math.abs(u)<=2.3&&d>=-18&&d<=7||deck(u,d)>0)return 1
+ }
+ // Match the asphalt mesh around the cutout for the eight central steps.
+ if(Math.abs(x-X(305))<40&&Math.abs(z-Z(224))<40){
+  const dx=x-X(305),dz=z-Z(224),c=Math.cos(descentAngle),s=Math.sin(descentAngle);
+  const u=Math.abs(dx*c-dz*s),d=dx*s+dz*c;
+  if(u<=13.25&&d>=-36&&d<=2.064&&(u>9.25||d<=-1.72))return 0
  }
  if(pointIn(p,exercisePlot))return 1;
- if(pointIn(p,footballPlot))return 3;
- if(Math.hypot(x-X(newBasin[0]),z-Z(newBasin[1]))<6.95)return 1;
+ if(pointIn(p,footballPlot)||pointIn(p,field))return 3;
+ if(shortHeight(x,z)>0)return 1;
  if(p[0]<400&&p[1]<220&&pointIn(p,squareLanding))return 1;
  if(p[0]<400&&p[1]<220&&pointIn(p,avenuePaving))return avenueBeds.some(b=>pointIn(p,b))?2:1;
+ for(const a of finishGrid.get(keyCell(x,z))||emptyCell){
+  if(a.height<-.02)return 2;
+  if(pointIn(p,a.poly))return a.surface
+ }
  for(const a of terrainGrid.get(keyCell(x,z))||emptyCell)
   if(a.poly?pointIn(p,a.poly):minSeg(p,...a.segment)<=a.w)return a.surface;
  return 2
@@ -3528,6 +3550,9 @@ function groundFinish(mat,isGrass){
    ${safeMap(isGrass?'vec3(.14,.25,.055)':isAsphalt?'vec3(.155,.15,.15)':'vec3(.36,.33,.29)')}
    float dust=texture2D(grit,yardPos.xz*.041).g;
    float grit2=texture2D(grit,yardPos.xz*.73).r;
+   // Suppress subpixel grit at grazing angles, preserving the base paving joints.
+   float nearDetail=1.-smoothstep(12.,42.,distance(cameraPosition,yardPos));
+   grit2=mix(.20,grit2,nearDetail);
    diffuseColor.rgb*=clamp(.91+.59*dust+.58*grit2,.72,1.35);
    ${isAsphalt?`
     vec2 street=yardPos.xz;
@@ -3538,11 +3563,11 @@ function groundFinish(mat,isGrass){
     // Sparse, short hairline fissures, warped and interrupted by weathering.
     float ridge=abs(streetNoise(street*.72+vec2(streetNoise(street*2.4),streetNoise(street*3.1))*.25)-.5);
     float fissure=(1.-smoothstep(.003,.021,ridge))*smoothstep(.56,.78,streetNoise(street*.32))*smoothstep(.23,.68,grain);
-    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.47,fissure*.71);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.47,fissure*.71*nearDetail);
     float resurfaced=smoothstep(.64,.72,repair)*smoothstep(.48,.62,larger);
     diffuseColor.rgb*=1.-.18*resurfaced;
     float aggregate=smoothstep(.58,.82,grain)*smoothstep(.40,.72,larger);
-    diffuseColor.rgb+=vec3(.013,.012,.011)*aggregate;
+    diffuseColor.rgb+=vec3(.013,.012,.011)*aggregate*nearDetail;
    `:''}
 
    ${isGrass?`float patchy=(streetNoise(yardPos.xz*.37)-.5)*1.18+(streetNoise(yardPos.zx*.83)-.5)*.64;
@@ -3919,15 +3944,16 @@ function selectInstances(cam){
 const riderMat=new T.MeshPhongMaterial({vertexColors:true,specular:0x17191d,shininess:21});
 const sunInk=new T.MeshBasicMaterial({color:0x151f29,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp});
 const flattenSun=new T.Matrix4().set(1,72/86,0,0, 0,0,0,.057, 0,49/86,1,0, 0,0,0,1);
-let rideBody;let projected=new T.Group();scene.add(projected);
+let remoteAnimating=false,rideBody;let projected=new T.Group();scene.add(projected);
 function rigid(node){
- const verts=[],ns=[],cols=[],remove=[];
+ const verts=[],ns=[],cols=[],indices=[],remove=[];
  for(let o of node.children){
   if(!o.isMesh)continue;
   o.updateMatrix();const g=o.geometry,a=g.attributes.position,n=g.attributes.normal,m=new T.Matrix3().getNormalMatrix(o.matrix);
   const v=new T.Vector3(),c=o.material.color;
-  for(let i=0;i<(g.index?.count||a.count);i++){
-   const j=g.index?g.index.getX(i):i;
+  const base=verts.length/3;
+  for(let i=0;i<(g.index?.count||a.count);i++)indices.push(base+(g.index?g.index.getX(i):i));
+  for(let j=0;j<a.count;j++){
    v.fromBufferAttribute(a,j).applyMatrix4(o.matrix);verts.push(v.x,v.y,v.z);
    v.fromBufferAttribute(n,j).applyNormalMatrix(m);ns.push(v.x,v.y,v.z);
    cols.push(c.r,c.g,c.b)
@@ -3936,7 +3962,7 @@ function rigid(node){
  }
  if(!remove.length)return;
  node.remove(...remove);
- let geom=new T.BufferGeometry();
+ let geom=new T.BufferGeometry();geom.setIndex(indices);
  for(let [k,a] of [['position',verts],['normal',ns],['color',cols]])geom.setAttribute(k,new T.Float32BufferAttribute(a,3));
  const model=new T.Mesh(geom,riderMat);model.receiveShadow=true;node.add(model);
  const ink=new T.Mesh(geom,sunInk);ink.renderOrder=5;ink.frustumCulled=false;ink.matrixAutoUpdate=false;ink.userData.follow=model;projected.add(ink)
@@ -4164,7 +4190,7 @@ function animateRide(dt){
   const root=new T.Vector3(s*.103,hip,seat),end=new T.Vector3(bike?s*.137:walk?s*.098:s*.026,
     bike?crankY-.159*co+.065:sk?.177:walk?.057+bend*Math.max(0,sn)*.108:.183,
     bike?-.159*sn-.03:walk?bend*.325*co:s*.20-.046);
-  if(!bike&&!walk&&s===-1&&state.v>.2&&state.jump===0&&(keys.has('w')||keys.has('arrowup'))){
+  if(!remoteAnimating&&!bike&&!walk&&s===-1&&state.v>.2&&state.jump===0&&(keys.has('w')||keys.has('arrowup'))){
    const f=clock*.69,drive=Math.max(0,Math.sin(f));end.z+=.345*Math.cos(f);end.y-=drive*.097;end.y+=Math.max(0,-Math.sin(f))*.08;end.x-=.15
   }
   if(move===4){end.y+=release*(bike?.39:.25);end.x+=s*release*.21;end.z+=release*.11}
@@ -4223,14 +4249,86 @@ function animateRide(dt){
 
 
 // Host relays a bounded set of ten poses. No networking in solo mode.
+// Sender time is relative to this page. Estimate clock offset from recent
+// minimum latency, never from the system clock. Retain legacy 16-field poses.
+function queuePose(g,a,now){
+ const stamp=a[16]??now, q=g.samples;
+ if(g.last===a||stamp===g.stamp)return;
+ g.last=a;
+ if(q.length&&(stamp<g.stamp||stamp-g.stamp>400||now-g.received>500||
+    Math.hypot(q[q.length-1][0]-a[0],q[q.length-1][1]-a[1])>6||a[4]!==q[q.length-1][4])){
+  q.length=0;g.offset=Infinity
+ }
+ g.received=now;g.stamp=stamp;
+ g.offset=Math.min(g.offset+.25,now-stamp);
+ q.push(a.length===16?[...a,stamp]:a);
+ if(q.length>10)q.shift()
+}
+function smoothPose(g,now){
+ const q=g.samples,t=now-g.offset-85;
+ while(q.length>2&&q[1][16]<=t)q.shift();
+ const a=q[0],b=q[1];
+ if(!b||t<=a[16])return a;
+ const span=b[16]-a[16],f=Math.min(1+(Math.min(45,span)/span),(t-a[16])/span),out=g.pose;
+ const exact=Math.min(1,f);
+ for(let i=0;i<16;i++){
+  const k=i===4||i===5||i===8||i===15?Math.round(exact):i===9&&a[8]!==b[8]?Math.round(exact):i===6||i===7||i===9?exact:f;
+  const delta=b[i]-a[i];
+  out[i]=a[i]+k*(i===2?Math.atan2(Math.sin(delta),Math.cos(delta)):delta)
+ }
+ return out
+}
+// Each rigid part keeps its own world transform. Submit one indexed mesh
+// for the rider, one for its projected shadow, instead of a draw per joint.
+function batchGuest(g){
+ const parts=g.ink.children.map(o=>o.userData.follow);
+ const offsets=[],indices=[],joints=[],positions=[],normals=[],colors=[];
+ for(const [i,m] of parts.entries()){
+  const geo=m.geometry,base=positions.length/3;
+  for(const [field,target] of [['position',positions],['normal',normals],['color',colors]]){
+   for(const n of geo.attributes[field].array)target.push(n)
+  }
+  const count=geo.attributes.position.count;
+  for(let j=0;j<count;j++)joints.push(i);
+  for(let j=0;j<(geo.index?.count??count);j++)indices.push(base+(geo.index?geo.index.getX(j):j));
+  offsets.push(m.matrixWorld);m.visible=false
+ }
+ const geo=g.geo=new T.BufferGeometry();
+ for(const [key,a,n] of [['position',positions,3],['normal',normals,3],['color',colors,3],['joint',joints,1]])geo.setAttribute(key,new T.Float32BufferAttribute(a,n));
+ geo.setIndex(indices);
+ const mat=g.mat=riderMat.clone();
+ mat.customProgramCacheKey=()=>'room-parts-'+parts.length;
+ mat.onBeforeCompile=s=>{
+  s.uniforms.transforms={value:offsets};
+  s.vertexShader='attribute float joint; uniform mat4 transforms['+parts.length+'];\n'+s.vertexShader
+   .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+    mat3 basis=mat3(transforms[int(joint)]);
+    objectNormal=basis*(objectNormal/max(vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2])),vec3(0.0000001)));`)
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+    transformed=(transforms[int(joint)]*vec4(transformed,1.)).xyz;`)
+ };
+ const ink=g.shadowMat=sunInk.clone();
+ ink.customProgramCacheKey=()=>'room-shadow-'+parts.length;
+ ink.onBeforeCompile=s=>{
+  s.uniforms.transforms={value:offsets};
+  s.vertexShader='attribute float joint; uniform mat4 transforms['+parts.length+'];\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   transformed=(transforms[int(joint)]*vec4(transformed,1.)).xyz;`)
+ };
+ g.body=new T.Mesh(geo,mat);g.shadow=new T.Mesh(geo,ink);
+ g.body.receiveShadow=true;g.shadow.renderOrder=5;g.shadow.matrixAutoUpdate=false;
+ g.body.frustumCulled=g.shadow.frustumCulled=false;
+ g.ink.clear();scene.add(g.body,g.shadow)
+}
+
 const rooms=(()=>{
+ const guestBounds=new T.Sphere(new T.Vector3(),2.55);
  const peers=new Map(),ghosts=new Map(),poses=new Map();
  let peer=null,link=null,host=false,slot=-1,code='',timer,deadline,active=false;
  const status=s=>$('netStatus').textContent=s;
  const prefix='beryslav21-v1-';
  function clean(g){
   if(!g.root)return;
-  scene.remove(g.root,g.ink,g.tag);
+  scene.remove(g.root,g.ink,g.tag,g.body,g.shadow);g.geo.dispose();g.mat.dispose();g.shadowMat.dispose();
   g.root.traverse(o=>{if(o.isMesh&&o.material===riderMat)o.geometry.dispose()});
   g.tag.material.map.dispose();g.tag.material.dispose()
  }
@@ -4243,16 +4341,16 @@ const rooms=(()=>{
   status(message)
  }
  function capture(){
-  return [state.x,state.z,state.yaw,state.v,state.ride,state.sel,state.jump,state.jv,state.trick?activeStunt:-1,spin,crank,wheelAngle,clock,steer,lean,jumpStart]
+  return [state.x,state.z,state.yaw,state.v,state.ride,state.sel,state.jump,state.jv,state.trick?activeStunt:-1,spin,crank,wheelAngle,clock,steer,lean,jumpStart,Math.round(performance.now())].map((v,i)=>i===16?v:Math.round(v*10000)/10000)
  }
  function valid(a){
-  return Array.isArray(a)&&a.length===16&&a.every(v=>Number.isFinite(v)&&Math.abs(v)<1e7)&&
-   Math.abs(a[0])<600&&Math.abs(a[1])<600&&Number.isInteger(a[4])&&a[4]>=0&&a[4]<=4&&Number.isInteger(a[5])&&a[5]>=0&&a[5]<5&&a[6]>=0&&a[6]<30&&Number.isInteger(a[8])&&a[8]>=-1&&a[8]<=6
+  return Array.isArray(a)&&(a.length===16||a.length===17)&&a.every((v,i)=>Number.isFinite(v)&&Math.abs(v)<(i===16?1e12:1e7))&&
+   Math.abs(a[0])<600&&Math.abs(a[1])<600&&Number.isInteger(a[4])&&a[4]>=0&&a[4]<=4&&Number.isInteger(a[5])&&a[5]>=0&&a[5]<5&&a[6]>=0&&a[6]<30&&Number.isInteger(a[8])&&a[8]>=-1&&a[8]<=6&&(a[8]<0||canTrick(a[8],a[4]))&&(!a[6]||a[15]>0)
  }
- function send(c,data){if(c?.open&&c.bufferSize<4)c.send(data)}
+ function send(c,data){if(c?.open&&c.bufferSize<2&&(c.dataChannel?.bufferedAmount||0)<8192)c.send(data)}
  function display(){
   const count=host?peers.size+1:poses.size;
-  $('roomBadge').textContent='Код '+code+'   ·   '+count+'/10';
+  const label='Код '+code+'   ·   '+count+'/10';if($('roomBadge').textContent!==label)$('roomBadge').textContent=label;
   $('roomBadge').hidden=false
  }
  function enter(n){
@@ -4267,7 +4365,7 @@ const rooms=(()=>{
     const msg={players:[...poses]};
     for(const c of peers.values())send(c,msg)
    }else send(link,capture())
-  },66)
+  },50)
  }
  function accept(c){
   c.on('open',()=>{
@@ -4314,37 +4412,45 @@ const rooms=(()=>{
   }catch{leave('Браузер не смог открыть WebRTC.')}
  }
  // Reuse the exact local rig and animation with isolated per-player state.
- function render(dt){
+ function render(dt,cam){
   if(!active)return;
   for(const [id,g] of ghosts)if(!poses.has(id)){clean(g);ghosts.delete(id)}
   if(!poses.size)return;
+  const now=performance.now();remoteAnimating=true;
   const own={...state},local=[playerRoot,projected,rideBody,character,wheels,legs,arms,steering,clock,activeStunt,spin,crank,wheelAngle,steer,lean,jumpStart];
   try{
-   for(const [id,a] of poses){
+   for(const [id,raw] of poses){
     if(id===slot)continue;
     let g=ghosts.get(id);
-    if(!g){g={x:a[0],z:a[1],yaw:a[2]};ghosts.set(id,g)}
-    const f=Math.hypot(g.x-a[0],g.z-a[1])>6?1:1-Math.exp(-18*dt);
-    g.x=lerp(g.x,a[0],f);g.z=lerp(g.z,a[1],f);g.yaw+=Math.atan2(Math.sin(a[2]-g.yaw),Math.cos(a[2]-g.yaw))*f;
+    if(!g){g={samples:[],offset:Infinity,pose:new Array(16)};ghosts.set(id,g)}
+    queuePose(g,raw,now);
+    const a=smoothPose(g,now);
+    g.x=a[0];g.z=a[1];g.yaw=a[2];
+    const y=landHeight(g.x,g.z)+a[6];
+    guestBounds.center.set(g.x,y+1,g.z);
+    const dist2=(cam.position.x-g.x)**2+(cam.position.z-g.z)**2;
+    const show=own.mode!=='map'&&viewVolume.intersectsSphere(guestBounds);
+    if(g.body){g.body.visible=g.tag.visible=show;g.shadow.visible=show&&dist2<45*45}
+    if(!show)continue;
     Object.assign(state,{x:g.x,z:g.z,yaw:g.yaw,v:a[3],ride:a[4],sel:a[5],jump:a[6],jv:a[7],trick:a[8]>=0,mode:'play'});
     const style=a[4]*5+a[5];
     if(g.style!==style){
      if(g.next>performance.now())continue;
      clean(g);g.style=style;g.next=performance.now()+600;
      playerRoot=g.root=new T.Group();projected=g.ink=new T.Group();scene.add(playerRoot,projected);
-     makeRide();g.parts=[rideBody,character,wheels,legs,arms,steering];
+     makeRide();batchGuest(g);g.parts=[rideBody,character,wheels,legs,arms,steering];
      const tex=sign('Игрок '+(id+1),512,128,'#102d42','#fff5d0');
      g.tag=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));g.tag.scale.set(1.36,.34,1);scene.add(g.tag)
     }
     playerRoot=g.root;projected=g.ink;[rideBody,character,wheels,legs,arms,steering]=g.parts;
     [activeStunt,spin,crank,wheelAngle,clock,steer,lean,jumpStart]=a.slice(8);
     playerRoot.visible=g.tag.visible=own.mode!=='map';
-    const y=landHeight(g.x,g.z)+a[6];
     playerRoot.position.set(g.x,y,g.z);playerRoot.rotation.set(0,g.yaw,0,'YXZ');
-    g.tag.position.set(g.x,y+2.13,g.z);animateRide(dt)
+    g.tag.position.set(g.x,y+2.13,g.z);animateRide(dt);
+    g.shadow.visible=dist2<45*45;g.shadowMat.opacity=sunInk.opacity;g.shadow.matrix.copy(flattenSun);g.shadow.matrixWorldNeedsUpdate=true;
    }
   }finally{
-   Object.assign(state,own);
+   remoteAnimating=false;Object.assign(state,own);
    [playerRoot,projected,rideBody,character,wheels,legs,arms,steering,clock,activeStunt,spin,crank,wheelAngle,steer,lean,jumpStart]=local
   }
  }
@@ -4601,7 +4707,7 @@ function frame(ms){
   if(ms+.35<nextFrame)return;
   nextFrame=ms-nextFrame>=targetInterval?ms+targetInterval:nextFrame+targetInterval;
  }else nextFrame=ms+targetInterval;
- const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);rooms.render(elapsed);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;activeCam.updateMatrixWorld();selectInstances(activeCam);renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';fpsFrames=fpsTime=0}
+ const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;activeCam.updateMatrixWorld();selectInstances(activeCam);rooms.render(elapsed,activeCam);renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';fpsFrames=fpsTime=0}
  if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>100){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
 }
 function resize(){idleDirty=true;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const w=Math.min(820,Math.max(640,Math.floor(innerWidth*.6)));big.width=w;big.height=Math.round(w*.92);drawPlan(big,bctx,true)}
