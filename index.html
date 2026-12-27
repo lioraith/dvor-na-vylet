@@ -267,6 +267,12 @@ button,#touch .control,.stats,.header button,.help,.toast,#mapPanel,#pause .pane
 #hud .help{width:max-content;max-width:calc(100vw - 420px)}
 @media(max-width:730px){#roomBadge{top:118px;left:12px;transform:none}#toast{top:28%}}
 @media(max-height:420px){#roomBadge{top:54px;left:50%;transform:translateX(-50%);font-size:11px;padding:6px}}
+
+#touch #pedals #manualHold{grid-column:1/-1;height:40px;font:700 12px/1 Arial;color:#ffdd91;background:#132821e6}
+#touch.split #pedals #manualHold{grid-area:1/1;height:var(--btn)}
+#touch.split #pedals #hop{grid-area:2/1}
+#touch #pedals #manualHold.pressed{background:#ffdc89;color:#132821}
+#touch #pedals #manualHold[hidden]{display:none}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Трёхмерная историческая реконструкция Берислава"></canvas><div id="loading"><div><div class="brand"><svg class="river" viewBox="0 0 64 44" fill="none" aria-hidden="true"><path fill="currentColor" d="M12 23a20 20 0 0 1 40 0Q42 16 32 23T12 23"/><path stroke="currentColor" stroke-width="4" d="M2 27q10-6 20 0t20 0t20 0M2 36q10-6 20 0t20 0t20 0"/></svg><span>Лето 2021</span></div><div class="hero">Берислав</div><div class="subtitle">Парк у Днепра</div><div class="loadLine"></div><small>Загружаем парк…</small></div></div>
 <div id="menu" class="overlay" hidden><div class="panel"><div class="brand"><svg class="river" viewBox="0 0 64 44" fill="none" aria-hidden="true"><path fill="currentColor" d="M12 23a20 20 0 0 1 40 0Q42 16 32 23T12 23"/><path stroke="currentColor" stroke-width="4" d="M2 27q10-6 20 0t20 0t20 0M2 36q10-6 20 0t20 0t20 0"/></svg><span>Лето 2021</span></div><div class="hero">Берислав</div><div class="subtitle">Парк у Днепра</div><h2>Цвет формы</h2><div id="riderChoice" class="pick"></div>
@@ -282,9 +288,9 @@ button,#touch .control,.stats,.header button,.help,.toast,#mapPanel,#pause .pane
 <label for="roomCode">Есть приглашение?</label><div class="join"><input id="roomCode" placeholder="Код комнаты" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="joinRoom">Войти</button></div>
 <p id="netStatus" role="status"></p><small>Соединение через PeerJS и WebRTC. Играй с теми, кому доверяешь. При выходе создателя комната закроется.</small></dialog>
 <div id="hud" hidden><button id="roomBadge" hidden title="Скопировать код комнаты"></button><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">Карта</button><button id="nextPlace">Дальше</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 V · центр　 Q · транспорт　 <span id="basicKeys">E 360°　 F Backflip　 G Frontflip　 T Rodeo</span>　<span id="extraKeys"></span>　 Пробел · прыжок　 H · вид</div></div>
-<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Пауза</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Backflip　 G · Frontflip　 T · Rodeo　 Y · Tailwhip　 B · Barspin　 K · Kickflip</div><div id="places"></div><div class="options"><span>Управление</span><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
+<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Пауза</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Backflip　 G · Frontflip　 T · Rodeo　 Y · Tailwhip　 B · Barspin　 K · Kickflip　 X · Manual (удерживать)</div><div id="places"></div><div class="options"><span>Управление</span><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
 <div id="fullmap" class="overlay" hidden><div id="mapPanel"><div class="maptitle">Берислав　·　Север сверху<button id="mapClose" aria-label="Закрыть карту">×</button></div><canvas id="blueprint" width="620" height="570" aria-label="Карта с пронумерованными местами"></canvas><div class="mapList"><div id="mapNear" aria-live="polite"></div><div id="mapPlaces" aria-label="Выбрать место"></div></div><p class="small mapnote">Нажми на номер или название места. Расстояния приблизительные, по прямой. План соответствует игровой геометрии, но отдельные исторические размеры и привязки оценочные. © OpenStreetMap contributors · <a style="color:#dce76c" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">источник картографии</a>. Детали реконструированы по довоенным изображениям. Дальний фон за границей игровой карты условный.</p></div></div>
-<div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="w" aria-label="Вперёд" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="a" aria-label="Налево" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(-90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="s" aria-label="Назад" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="d" aria-label="Направо" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div></div><div id="skills"><div role="button" class="control" draggable="false"  id="spin360" aria-label="360°" data-glyph="360°"></div><div role="button" class="control" draggable="false"  id="rodeo" aria-label="Rodeo" data-glyph="Rodeo"></div><div role="button" class="control" draggable="false"  id="backflip" aria-label="Backflip" data-glyph="Backflip"></div><div role="button" class="control" draggable="false"  id="frontflip" aria-label="Frontflip" data-glyph="Frontflip"></div><div role="button" class="control" id="whip" aria-label="Tailwhip" data-glyph="Tailwhip"></div><div role="button" class="control" id="bar" aria-label="Barspin" data-glyph="Barspin"></div><div role="button" class="control" id="kick" aria-label="Kickflip" data-glyph="Kickflip"></div></div><div class="actions" id="pedals"><div role="button" class="control" draggable="false"  id="pedal" data-key="w" aria-label="Разгон" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="brake" data-key="s" aria-label="Тормоз и задний ход" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="switchTrick" aria-label="Сменить трюк" data-glyph="360° ›"></div><div role="button" class="control" draggable="false"  id="hop" aria-label="Прыжок" data-key=" " data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16M7 4H25"/></svg></div><div role="button" class="control" draggable="false"  id="trick" aria-label="Трюк" data-glyph="⟳"></div></div></div>
+<div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="w" aria-label="Вперёд" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="a" aria-label="Налево" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(-90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="s" aria-label="Назад" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="d" aria-label="Направо" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div></div><div id="skills"><div role="button" class="control" draggable="false"  id="spin360" aria-label="360°" data-glyph="360°"></div><div role="button" class="control" draggable="false"  id="rodeo" aria-label="Rodeo" data-glyph="Rodeo"></div><div role="button" class="control" draggable="false"  id="backflip" aria-label="Backflip" data-glyph="Backflip"></div><div role="button" class="control" draggable="false"  id="frontflip" aria-label="Frontflip" data-glyph="Frontflip"></div><div role="button" class="control" id="whip" aria-label="Tailwhip" data-glyph="Tailwhip"></div><div role="button" class="control" id="bar" aria-label="Barspin" data-glyph="Barspin"></div><div role="button" class="control" id="kick" aria-label="Kickflip" data-glyph="Kickflip"></div></div><div class="actions" id="pedals"><div role="button" class="control" draggable="false" id="manualHold" aria-label="Удерживать Manual" data-key="x" data-glyph="Manual">Manual</div><div role="button" class="control" draggable="false"  id="pedal" data-key="w" aria-label="Разгон" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="brake" data-key="s" aria-label="Тормоз и задний ход" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="switchTrick" aria-label="Сменить трюк" data-glyph="360° ›"></div><div role="button" class="control" draggable="false"  id="hop" aria-label="Прыжок" data-key=" " data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16M7 4H25"/></svg></div><div role="button" class="control" draggable="false"  id="trick" aria-label="Трюк" data-glyph="⟳"></div></div></div>
 <script>/*!Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -3040,7 +3046,27 @@ const tickStep=1/120;let analogTurn=0,gasAmount=1;
 let bankedTime=0,steer=0,lean=0,crank=0,spin=0,travel=0,heldBrake=0,jumpKey=false,
  jumpStart=0,pendingScore=0,rideSurface=0,wheelAngle=0,failed=false,actionTimer=0,camLength=5,renderStep=0;
 const approachValue=(a,b,rate,dt)=>lerp(a,b,1-Math.exp(-rate*dt));
+let manualDistance=0,manualActive=false;
+function clearManual(){
+ state.manual=0;manualDistance=0;manualActive=false
+}
+function advanceManual(dt,moved,hit){
+ if(state.ride===4||state.jump>0||hit){clearManual();return}
+ const hold=keys.has('x')&&state.v>(manualActive?.65:1.25)&&!keys.has('s')&&!keys.has('arrowdown');
+ if(hold)manualActive=true;
+ const level=state.manual||0;
+ state.manual=clamp(level+(hold?3.3:-4.2)*dt,0,1);
+ if(hold&&state.manual>.7)manualDistance+=moved;
+ if(!hold&&state.manual===0&&manualActive){
+  if(manualDistance>=1.5){
+   const points=Math.floor(manualDistance*4);
+   state.score+=points;showToast('Manual  '+manualDistance.toFixed(1)+' м  +'+points)
+  }
+  clearManual()
+ }
+}
 function resetMotion(){
+ clearManual();
  steer=lean=heldBrake=bankedTime=jumpStart=pendingScore=spin=actionTimer=wheelAngle=crank=0;
  camLength=5;state.trick=false;state.jump=state.jv=0;
  jumpKey=keys.has(' ');rideSurface=groundKind(state.x,state.z);failed=false
@@ -3052,7 +3078,7 @@ function takeOff(trick,index=0){
  const walk=state.ride===4;
  if(state.mode!=='play'||state.jump>0||state.jv!==0||(!walk&&state.v<.31))return;
  if(trick&&!canTrick(index))return;
- activeStunt=index;state.trick=trick&&!walk;failed=false;
+ clearManual();activeStunt=index;state.trick=trick&&!walk;failed=false;
  jumpStart=profiles[state.ride][6]+(state.trick?(activeStunt===0?.35:1.5):0);
  state.jv=jumpStart;state.jump=.001;spin=0;pendingScore=walk?0:state.trick?rewards[activeStunt]:10;
 }
@@ -3106,11 +3132,11 @@ function advanceRide(dt){
  jumpKey=keys.has(' ');
  const dist=state.v*dt;
  const nx=state.x+Math.sin(state.yaw)*dist,nz=state.z+Math.cos(state.yaw)*dist;
- const px=state.x,pz=state.z;
+ const px=state.x,pz=state.z;let hit=false;
  if(dist!==0){
   if(!blocked(nx,nz)){state.x=nx;state.z=nz}
   else{
-   failed=true;
+   failed=hit=true;
    // Resolve the tangent against the nearest contact and retain the tangential speed.
    const b=contactAt(nx,nz);
    const a=b?.a;
@@ -3129,7 +3155,8 @@ function advanceRide(dt){
  state.dist+=moved;travel+=moved;
  clock+=moved*3*Math.sign(dist);
  wheelAngle+=(air?moved:Math.hypot(moved,landHeight(state.x,state.z)-was))*Math.sign(dist);
- if(!air&&drive>0)crank+=moved*(state.ride===1?1.47:1.73);
+ advanceManual(dt,moved,hit);
+ if(!air&&drive>0&&!state.manual)crank+=moved*(state.ride===1?1.47:1.73);
  if(state.jump>0){
   state.jump+=was-landHeight(state.x,state.z)+state.jv*dt-4.905*dt*dt;state.jv-=9.81*dt;
   const f=clamp((jumpStart-state.jv)/(2*jumpStart),0,1);
@@ -4166,6 +4193,7 @@ const limbAxis=new T.Vector3(0,1,0);
 function linkLimb(obj,a,b){
  let t=b.clone().sub(a);obj.position.copy(a);obj.scale.y=t.length();obj.quaternion.setFromUnitVectors(limbAxis,t.normalize())
 }
+const manualAxle=new T.Vector3(),manualAnchor=new T.Vector3();
 function animateRide(dt){
  const bike=state.ride<2,sk=state.ride===3,walk=state.ride===4;
  const walking=walk&&state.mode!=='menu',gait=walking?Math.min(1,Math.abs(state.v)*1.6):0;
@@ -4242,6 +4270,14 @@ function animateRide(dt){
  if(!walk&&grounded)playerRoot.position.y+=grounded*clamp((front+rear)*.5-landHeight(state.x,state.z),-.075,.12);
  playerRoot.rotation.x=walk?(walking?.055*gait:0):-grounded*pitchGrade-(riding?state.jump*state.jv*.097:0);
  playerRoot.rotation.z=walk?0:(riding?lean:0)+grounded*clamp(bankGrade,-.14,.14);
+ if(riding&&!walk&&state.manual>0&&!state.jump){
+  // Anchor the rear axle in world space, including grade and steering lean.
+  const t=state.manual,amount=t*t*(3-2*t);
+  const pivot=manualAxle.set(0,[.27,.352,.093,.034][state.ride],state.ride===2?-.406:-half);
+  manualAnchor.copy(pivot).applyQuaternion(playerRoot.quaternion);
+  playerRoot.rotation.x-=amount*[.50,.44,.34,.215][state.ride];
+  playerRoot.position.add(manualAnchor.sub(pivot.applyQuaternion(playerRoot.quaternion)))
+ }
  if(stunt){
   const pivot=new T.Vector3(0,state.ride<2?.85:.81,0);
   const center=pivot.clone().applyQuaternion(playerRoot.quaternion);
@@ -4355,7 +4391,7 @@ const rooms=(()=>{
   status(message)
  }
  function capture(){
-  return [state.x,state.z,state.yaw,state.v,state.ride,state.sel,state.jump,state.jv,state.trick?activeStunt:-1,spin,crank,wheelAngle,clock,steer,lean,jumpStart,Math.round(performance.now())].map((v,i)=>i===16?v:Math.round(v*10000)/10000)
+  return [state.x,state.z,state.yaw,state.v,state.ride,state.sel,state.jump,state.jv,state.trick?activeStunt:-1,state.trick?spin:(state.manual||0),crank,wheelAngle,clock,steer,lean,jumpStart,Math.round(performance.now())].map((v,i)=>i===16?v:Math.round(v*10000)/10000)
  }
  function valid(a){
   return Array.isArray(a)&&(a.length===16||a.length===17)&&a.every((v,i)=>Number.isFinite(v)&&Math.abs(v)<(i===16?1e12:1e7))&&
@@ -4446,7 +4482,7 @@ const rooms=(()=>{
     const show=own.mode!=='map'&&viewVolume.intersectsSphere(guestBounds);
     if(g.body){g.body.visible=g.tag.visible=show;g.shadow.visible=show&&dist2<45*45}
     if(!show)continue;
-    Object.assign(state,{x:g.x,z:g.z,yaw:g.yaw,v:a[3],ride:a[4],sel:a[5],jump:a[6],jv:a[7],trick:a[8]>=0,mode:'play'});
+    Object.assign(state,{x:g.x,z:g.z,yaw:g.yaw,v:a[3],ride:a[4],sel:a[5],jump:a[6],jv:a[7],trick:a[8]>=0,manual:a[8]<0?clamp(a[9],0,1):0,mode:'play'});
     const style=a[4]*5+a[5];
     if(g.style!==style){
      if(g.next>performance.now())continue;
@@ -4512,7 +4548,7 @@ function spawn(i){state.location=(i+PLAN.points.length)%PLAN.points.length;let p
 function changeRide(i){clearInputs();idleDirty=true;state.ride=(i+rides.length)%rides.length;state.v=0;resetMotion();makeRide();refreshStunts();$('transport').textContent=rides[state.ride];$('rideChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',state.ride===j));if(state.mode==='play')showToast(rides[state.ride])}
 function changePerson(i){idleDirty=true;state.sel=i;makeRide();$('riderChoice').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))}
 function showToast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>$('toast').classList.remove('show'),1600)}
-function mode(m){clearInputs();idleDirty=true;last=0;document.body.classList.toggle('quiet',false);state.mode=m;$('menu').hidden=m!=='menu';$('pause').hidden=m!=='pause';$('fullmap').hidden=m!=='map';$('hud').hidden=m==='menu';$('touch').hidden=m!=='play';if(m!=='play'){keys.clear();bankedTime=0;jumpKey=false};if(m==='map')refreshMapPlaces();$(m==='play'?'view':m==='map'?'mapClose':m==='pause'?'resume':'play').focus?.({preventScroll:true});lastScaleChange=last||0;fpsFrames=fpsTime=0}
+function mode(m){clearInputs();idleDirty=true;last=0;document.body.classList.toggle('quiet',false);state.mode=m;$('menu').hidden=m!=='menu';$('pause').hidden=m!=='pause';$('fullmap').hidden=m!=='map';$('hud').hidden=m==='menu';$('touch').hidden=m!=='play';if(m!=='play'){clearManual();keys.clear();bankedTime=0;jumpKey=false};if(m==='map')refreshMapPlaces();$(m==='play'?'view':m==='map'?'mapClose':m==='pause'?'resume':'play').focus?.({preventScroll:true});lastScaleChange=last||0;fpsFrames=fpsTime=0}
 // Approximate straight-line distances in the common model scale; never route lengths.
 function mapDistances(x=state.x,z=state.z){return PLAN.points.map((p,i)=>({i,d:Math.hypot(x-X(p.p[0]),z-Z(p.p[1]))}))}
 function refreshMapPlaces(){
@@ -4746,7 +4782,7 @@ function frame(ms){
  }else nextFrame=ms+targetInterval;
  renderBudget(ms);
  const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;activeCam.updateMatrixWorld();selectInstances(activeCam);rooms.render(elapsed,activeCam);renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';fpsFrames=fpsTime=0}
- if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>100){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
+ if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=state.manual?'Manual '+manualDistance.toFixed(1)+' м':['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>100){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
 }
 function resize(){idleDirty=true;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const w=Math.min(820,Math.max(640,Math.floor(innerWidth*.6)));big.width=w;big.height=Math.round(w*.92);drawPlan(big,bctx,true)}
 let lastIdle=-999,idleDirty=true;
@@ -4791,8 +4827,8 @@ function bind(){
  function caption(){
   if(!canTrick(chosen))chosen=0;
   for(const [i,id] of [[4,'whip'],[5,'bar'],[6,'kick']])$(id).hidden=!canTrick(i);
-  $('basicKeys').hidden=state.ride===4;
-  $('extraKeys').textContent=state.ride===4?'':state.ride===3?'K Kickflip':'Y Tailwhip　B Barspin';
+  $('manualHold').hidden=$('basicKeys').hidden=state.ride===4;
+  $('extraKeys').textContent=state.ride===4?'':(state.ride===3?'K Kickflip':'Y Tailwhip　B Barspin')+'　X Manual';
   $('trick').hidden=$('switchTrick').hidden=state.ride===4;
   $('switchTrick').dataset.glyph=stunts[chosen]+'  ›';
  }
@@ -4819,7 +4855,7 @@ function bind(){
   if(state.mode==='menu'){if(k==='enter')start();return}
   if(k==='r'&&state.mode==='pause'){selectSpot(state.location);return}
   if(state.mode!=='play')return;
-  if(['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){physical.add(k);sync()}
+  if(['w','a','s','d','x',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){physical.add(k);sync()}
   if(k===' '){takeOff(false);jumpKey=true}
   if(k==='h')cinema();
   if(k==='r')spawn(state.location);
@@ -4887,15 +4923,16 @@ function bind(){
   }else held.set(e.pointerId,[e.clientY<r.top+r.height*.54?'w':'s']);
   sync()
  }
- for(const b of [pad,$('hop'),$('pedal'),$('brake')]){
+ for(const b of [pad,$('manualHold'),$('hop'),$('pedal'),$('brake')]){
   b.addEventListener('pointerdown',e=>{
    if(state.mode!=='play')return;
    e.preventDefault();b.setPointerCapture?.(e.pointerId);
    if(b===pad)driveTouch(e);
+   else if(b===$('manualHold')){held.set(e.pointerId,['x']);sync()}
    else if(split)pedalTouch(e);
    else{held.set(e.pointerId,[' ']);sync();takeOff(false);jumpKey=true}
   });
-  b.addEventListener('pointermove',e=>{if(!held.has(e.pointerId))return;if(b===pad)driveTouch(e);else if(split)pedalTouch(e)});
+  b.addEventListener('pointermove',e=>{if(!held.has(e.pointerId))return;if(b===pad)driveTouch(e);else if(split&&b!==$('manualHold'))pedalTouch(e)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(owner===e.pointerId)resetStick();if(held.delete(e.pointerId))sync()})
  }
  const view=$('view'), fingers=new Map();
