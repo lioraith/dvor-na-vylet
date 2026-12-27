@@ -897,10 +897,6 @@ function groundUV(tex,x,z,unit=4){
   const c=Math.cos(jobYaw),s=Math.sin(jobYaw);
   return [(x*c-z*s)/pitch[0],(x*s+z*c)/pitch[1]]
  }
- if(tex===textures.quay&&pitch){
-  const a=Math.atan2(110.43,185),c=Math.cos(a),s=Math.sin(a);
-  return [(x*c-z*s)/pitch[0],(x*s+z*c)/pitch[1]]
- }
  if(!pitch)return [x/unit,z/unit];
  return [(x*hc-z*hs)/pitch[0],(x*hs+z*hc)/pitch[1]]
 }
@@ -908,7 +904,7 @@ const paintedGround=[];
 function flatPoly(P,height,mat,unit=3){
  // Record only horizontal ground materials. Steps and banked paths use their own profiles.
  const tex=mat.map;
- if(tex&&[textures.slab,textures.asphalt,textures.brick,textures.quay,textures.waveStone,textures.rubber,textures.grass,textures.earth].includes(tex)){
+ if(tex&&[textures.slab,textures.asphalt,textures.brick,textures.waveStone,textures.rubber,textures.grass,textures.earth].includes(tex)){
   const surface=tex===textures.asphalt?0:tex===textures.rubber?3:tex===textures.grass||tex===textures.earth?2:1;
   paintedGround.push({poly:P,height:height+foundation,surface})
  }
@@ -928,11 +924,37 @@ function flatPoly(P,height,mat,unit=3){
  }
 const g=new T.ShapeGeometry(shape(P)),uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,...groundUV(mat.map,pos.getX(i),-pos.getY(i),unit));const o=addMesh(g,mat,0,height,0);o.rotation.x=-PI/2;o.userData.paved=true;return o}
 function linePoly(a,b,w){const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z)||1,dx=(v-z)*w*.5/d,dz=-(u-x)*w*.5/d;return [[x+dx,z+dz],[u+dx,v+dz],[u-dx,v-dz],[x-dx,z-dz]].map(p=>UV(...p))}
+// Cut each incoming edge against the actual quay line. Tie the two
+// outside corners to those cuts so neither material pokes into the grass.
+function dockLane(poly){
+ const [a,b]=promenadeOutline,dx=b[0]-a[0],dy=b[1]-a[1];
+ for(const [from,to] of [[0,1],[3,2]]){
+  const p=poly[from],q=poly[to],u=q[0]-p[0],v=q[1]-p[1];
+  const t=((a[0]-p[0])*dy-(a[1]-p[1])*dx)/(u*dy-v*dx);
+  poly[to]=[p[0]+t*u,p[1]+t*v]
+ }
+ if(poly[1][0]>790)promenadeOutline[1]=poly[1];
+ if(poly[2][0]<650)promenadeOutline[0]=poly[2]
+}
 function road(p,w,mat,y,squareStart=false){
- for(let i=1;i<p.length;i++)if(minSeg(p[i],p[i-1],p[i-1])>.001)flatPoly(linePoly(p[i-1],p[i],w),y,mat,3.8);
- // Round joins and end caps match the segment distance used by groundKind.
+ const quay=mat.map===textures.brick&&pointIn(p.at(-1),promenadeOutline)&&!pointIn(p.at(-2),promenadeOutline);
+ for(let i=1;i<p.length;i++)if(minSeg(p[i],p[i-1],p[i-1])>.001){
+  const poly=linePoly(p[i-1],p[i],w);
+  if(quay&&i===p.length-1)dockLane(poly);
+  flatPoly(poly,y,mat,3.8)
+ }
  const n=w>4?24:16;
- for(const [u,v] of (squareStart?p.slice(1):p))flatPoly(Array.from({length:n},(_,i)=>[u+w*.5/S*Math.cos(i*TAU/n),v+w*.5/S*Math.sin(i*TAU/n)]),y,mat,3.8)
+ for(let i=squareStart?1:0;i<p.length-(quay?1:0);i++){
+  const [u,v]=p[i];
+  // A branch terminating inside a transverse path needs no circular cap.
+  if((i===0||i===p.length-1)&&PLAN.paths.some(l=>l.p===p)&&PLAN.paths.some(l=>
+    l.p!==p&&l.type!=='courtWalk'&&l.p.slice(1).some((b,j)=>{
+     const a=l.p[j],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+     const d=p[i?i-1:1],cos=Math.abs((d[0]-u)*(b[0]-a[0])+(d[1]-v)*(b[1]-a[1]))/(len*Math.hypot(d[0]-u,d[1]-v));
+     return cos<.35&&minSeg(p[i],a,b)*S<.08&&Math.min(Math.hypot(u-a[0],v-a[1]),Math.hypot(u-b[0],v-b[1]))*S>w/2
+    })))continue;
+  flatPoly(Array.from({length:n},(_,j)=>[u+w*.5/S*Math.cos(j*TAU/n),v+w*.5/S*Math.sin(j*TAU/n)]),y,mat,3.8)
+ }
 }
 function curb(P,height=.08,col=0xd6d2c5,wide=.15){for(let i=0;i<P.length;i++){const [a,b]=[M(P[i]),M(P[(i+1)%P.length])],dx=b[0]-a[0],dz=b[1]-a[1];box(col,(a[0]+b[0])/2,height/2,(a[1]+b[1])/2,Math.hypot(dx,dz),height,wide,-Math.atan2(dz,dx))}}
 function pointIn([u,v],p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [x,y]=p[i],[a,b]=p[j];if((y>v)!=(b>v)&&u<(a-x)*(v-y)/(b-y)+x)c=!c}return c}
@@ -1044,7 +1066,7 @@ function buildTerrain(){
  for(const p of landmarkPaving.slice(2))flatPoly(p,.0255,surfaceMat('brick'),3.8);
  if(PLAN.heartBed){flatPoly(PLAN.heartBed,.027,surfaceMat('earth',0x90816a),3.2);curb(PLAN.heartBed,.16,0xd3cbbf,.14)}
  const fountainPlaza=Array.from({length:36},(_,i)=>[702+17*Math.cos(i*TAU/36),410+17*Math.sin(i*TAU/36)]);flatPoly(fountainPlaza,.0295,surfaceMat('brick'),3.8);
- const promenade=promenadeOutline;flatPoly(promenade,.025,surfaceMat('quay',0xf6f2ef),3.8);
+ const promenade=promenadeOutline;flatPoly(promenade,.025,surfaceMat('brick'),3.8);
  for(let i=0;i<PLAN.shoreTop.length-1;i++){const A=PLAN.shoreTop[i],B=PLAN.shoreTop[i+1];if(A[0]>900||B[0]<560)continue;const segments=A[0]<838&&B[0]>816?[[A,[816,shoreLineAt(PLAN.shoreTop,816)]],[[838,shoreLineAt(PLAN.shoreTop,838)],B]].filter(([a,b])=>b[0]>a[0]):[[A,B]];for(const [a,b] of segments){const [x,z]=M(a),[u,v]=M(b),d=Math.hypot(u-x,v-z);for(let j=0;j<=Math.ceil(d/2.1);j++){let t=j/Math.ceil(d/2.1);box(0xe5e0d7,lerp(x,u,t),.54,lerp(z,v,t),.12,1.08,.12)}for(let j=0;j<4;j++)box(j===2?0x9c6a60:0xc7cccd,(x+u)/2,.15+j*.25,(z+v)/2,d,.076,.049,-Math.atan2(v-z,u-x))}}
 }
 function sign(text,w=1024,h=160,bg='#eadebd',fg='#333536'){const el=document.createElement('canvas');el.width=w;el.height=h;const c=el.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='bold 92px Arial';c.fillText(text,w/2,h/2,w-28);const t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;return t}
@@ -1745,27 +1767,9 @@ async function makeWorld(){
  const temporary=[textures.wall,textures.rubber,textures.brick];
  if(touchRenderer)for(const t of temporary){t.image.width=t.image.height=1;t.dispose()}
  finishTextures();
- textures.quay=proceduralTexture(1024,768,(ctx,w,h)=>{
-  let seed=6144;const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  // IMG_4238, July 2019. Mixed sandy ochre, pale buff and muted brown.
-  ctx.fillStyle='#887664';ctx.fillRect(0,0,w,h);
-  const palette=['#c8ab8a','#c1a387','#c6ad97','#c5a582','#d1b080','#d2b68f','#bea48d','#ab9389','#9d8682','#998582','#b69a82','#bda491'];
-  for(let j=0;j<24;j++){
-   let i=0;
-   while(i<32){
-    const run=Math.min(32-i,next()<.34?1:next()<.73?2:3);
-    const x=i*32,y=j*32,width=run*32;
-    ctx.fillStyle=palette[Math.floor(next()*palette.length)];
-    ctx.beginPath();ctx.roundRect(x+.55,y+.55,width-1.1,30.9,1.65);ctx.fill();
-    ctx.fillStyle='#fff4de42';ctx.fillRect(x+2,y+1,width-4,1);
-    ctx.fillStyle='#533f3733';ctx.fillRect(x+2,y+30,width-4,1);
-    i+=run
-   }
-  }
-  for(let i=0;i<68000;i++){ctx.fillStyle=i%2?'#ffedce27':'#40322c23';ctx.fillRect(next()*w,next()*h,1+next()*3,1+next()*2)}
- });
+
  holdSurfacePixels();
- for(const [name,size] of Object.entries({slab:[4,4],brick:[6.72,6.72],quay:[3.84,2.88],waveStone:[3.6,2.4],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[3,3],earth:[2.8,2.8]}))textures[name].metres=size;
+ for(const [name,size] of Object.entries({slab:[4,4],brick:[6.72,6.72],waveStone:[3.6,2.4],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[3,3],earth:[2.8,2.8]}))textures[name].metres=size;
  const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d');k.strokeStyle='#496f60';k.lineWidth=1.3;for(let i=0;i<64;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,64);k.moveTo(0,i);k.lineTo(64,i);k.stroke()}const nm=new T.CanvasTexture(cv);nm.wrapS=nm.wrapT=T.RepeatWrapping;nm.repeat.set(29,5);mats.net=new T.MeshBasicMaterial({map:nm,transparent:true,opacity:.69,depthWrite:false,side:T.DoubleSide,color:0x344e41,forceSinglePass:true});
  const dome=addMesh(new T.SphereGeometry(1000,64,32),new T.MeshBasicMaterial({map:textures.sky,side:T.BackSide,fog:false}),0,-20,0);dome.frustumCulled=false;skyShader(dome);
  buildTerrain();buildDistantTown();buildCrossing();for(const b of PLAN.buildings){foundation=b.id==='music'?schoolLevel:b.id==='culture'?hallTop:0;
@@ -1795,7 +1799,7 @@ function holdSurfacePixels(){
  if(!touchRenderer)return;
  // Safari can discard canvas backing stores. Retain immutable RGBA instead
  // and release the original canvases before allocating the shadow atlas.
- for(const key of ['wall','grass','brick','asphalt','slab','quay','rubber','waveStone','granite','streetWear']){
+ for(const key of ['wall','grass','brick','asphalt','slab','rubber','waveStone','granite','streetWear']){
   const src=textures[key],cv=src?.image;
   if(!cv?.getContext)continue;
   const w=cv.width,h=cv.height,ctx=cv.getContext('2d');
@@ -3874,7 +3878,10 @@ function visibilityLOD(cam){
   item.mesh.visible=high;item.alternate.visible=visible&&!high;
  }
  for(let item of detailBins){
-  if(item.fast)item.o.geometry=quality===3&&!all?item.fast:item.original;
+  if(item.fast){
+   const far=(item.x-x)**2+(item.z-z)**2>(item.r+38)**2;
+   item.o.geometry=(quality===3||far)&&!all?item.fast:item.original
+  }
   const l=item.r+(item.detail?(quality===3?52:eco?65:quality===1?144:94):(quality===3?132:eco?148:quality===1?325:217));
   item.o.visible=all||(item.x-x)**2+(item.z-z)**2<l*l
  }
@@ -3915,9 +3922,13 @@ function indexInstances(){
   instanceGroups.push({mesh,cells:[...cells.values()],attrs});
  })
 }
+let lastFull=false,previousView=new T.Matrix4();
 function selectInstances(cam){
  const full=renderer.shadowMap.needsUpdate||state.mode==='map';
- viewVolume.setFromProjectionMatrix(viewMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ viewMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+ if(previousView.equals(viewMatrix)&&lastFull===full)return;
+ previousView.copy(viewMatrix);lastFull=full;
+ viewVolume.setFromProjectionMatrix(viewMatrix);
  for(const group of instanceGroups){
   const {mesh,cells,attrs}=group;
   if(!full&&(!mesh.visible||!viewVolume.intersectsObject(mesh)))continue;
@@ -3936,7 +3947,10 @@ function selectInstances(cam){
    n++
   }
   mesh.count=n;
-  for(const {attr} of attrs)attr.needsUpdate=true
+  if(n)for(const {attr,size} of attrs){
+   if(attr.clearUpdateRanges&&attr.addUpdateRange){attr.clearUpdateRanges();attr.addUpdateRange(0,n*size)}
+   attr.needsUpdate=true
+  }
  }
 }
 
@@ -3949,7 +3963,7 @@ function rigid(node){
  const verts=[],ns=[],cols=[],indices=[],remove=[];
  for(let o of node.children){
   if(!o.isMesh)continue;
-  o.updateMatrix();const g=o.geometry,a=g.attributes.position,n=g.attributes.normal,m=new T.Matrix3().getNormalMatrix(o.matrix);
+  o.updateMatrix();const g=remoteAnimating?(fastShapes.get(o.geometry)||o.geometry):o.geometry,a=g.attributes.position,n=g.attributes.normal,m=new T.Matrix3().getNormalMatrix(o.matrix);
   const v=new T.Vector3(),c=o.material.color;
   const base=verts.length/3;
   for(let i=0;i<(g.index?.count||a.count);i++)indices.push(base+(g.index?g.index.getX(i):i));
@@ -4474,18 +4488,19 @@ function individual(geo,color,x,y,z,w=1,h=1,d=1,parent=playerRoot){const o=new T
 const personBox=(p,c,x,y,z,w,h,d)=>individual(unitBox,c,x,y,z,w,h,d,p);
 const personBall=(p,c,x,y,z,w,h,d)=>individual(unitSphere,c,x,y,z,w,h,d,p);
 function personRod(p,c,a,b,r){let o=individual(unitCylinder,c,0,0,0,1,1,1,p);let d=new T.Vector3(...b).sub(new T.Vector3(...a));o.position.set(...a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());o.scale.set(r,d.length(),r);return o}
-function wheel(p,r,at){const group=new T.Group();p.add(group);group.position.set(...at);const black=colored(0x1d2022),rim=colored(0x9aa9ad);let a=new T.Mesh(new T.TorusGeometry(r-(r<.15?.016:.028),r<.15?.016:.028,12,52),black);a.rotation.y=PI/2;group.add(a);let b=new T.Mesh(new T.TorusGeometry(r<.15?.059:r-.058,.009,6,38),rim);b.rotation.y=PI/2;group.add(b);if(r>.15){
+function wheel(p,r,at){const group=new T.Group();p.add(group);group.position.set(...at);const black=colored(0x1d2022),rim=colored(0x9aa9ad);let a=new T.Mesh(new T.TorusGeometry(r-(r<.15?.016:.028),r<.15?.016:.028,remoteAnimating?7:12,remoteAnimating?30:52),black);a.rotation.y=PI/2;group.add(a);let b=new T.Mesh(new T.TorusGeometry(r<.15?.059:r-.058,.009,remoteAnimating?4:6,remoteAnimating?24:38),rim);b.rotation.y=PI/2;group.add(b);if(r>.15){
  const trail=state.ride===1;
- for(let j=0;j<32;j++){
-  let t=j*TAU/32,ang=t+(j%2?1:-1)*.38;
+ const spokes=remoteAnimating?16:32;
+ for(let j=0;j<spokes;j++){
+  let t=j*TAU/spokes,ang=t+(j%2?1:-1)*.38;
   personRod(group,0x949a9b,[j%2?.028:-.028,.026*Math.cos(ang),.026*Math.sin(ang)],[0,Math.cos(t)*(r-.058),Math.sin(t)*(r-.058)],.00185)
  }
- for(let k=0;k<44;k++){
+ if(!remoteAnimating)for(let k=0;k<44;k++){
   const a=k*TAU/44;
   const lug=personBox(group,0x292b2d,(k%2?1:-1)*.006,r*.993*Math.cos(a),r*.993*Math.sin(a),trail?.033:.024,trail?.012:.007,.023);
   lug.rotation.x=a
  }
- const disc=new T.Mesh(new T.TorusGeometry(trail?.082:.041,.005,5,32),rim);
+ const disc=new T.Mesh(new T.TorusGeometry(trail?.082:.041,.005,remoteAnimating?3:5,remoteAnimating?16:32),rim);
  disc.position.x=-.041;disc.rotation.y=PI/2;group.add(disc);
  for(let i=0;i<6;i++){let a=i*TAU/6;personRod(group,0x797d7e,[-.041,0,0],[-.041,Math.cos(a)*(trail?.082:.041),Math.sin(a)*(trail?.082:.041)],.006)}
  personRod(group,0x222326,[0,r-.07,0],[0,r-.058,0],.004)
@@ -4700,13 +4715,36 @@ function mapPick(canvas,x,y){
 }
 const targetInterval=1000/120;
 let nextFrame=0,fpsFrames=0,fpsTime=0,lastFps=0,last=0,ratio=1,lastHud=0,lastPlan=0;
+// Estimate refresh from short RAF intervals, independent of skipped game frames.
+let rafPrev=0,fastFrames=0,highRefresh=false,windowStart=0,frames=0,stableWindows=0;
+function renderBudget(ms){
+ const dt=ms-rafPrev;rafPrev=ms;
+
+ if(state.mode!=='play'||dt>240){windowStart=ms;frames=stableWindows=0;return}
+ frames++;
+ const span=ms-windowStart;
+ if(span<1250)return;
+ const fps=frames*1000/span,target=highRefresh?120:60;
+ frames=0;windowStart=ms;
+ const ceiling=Math.min(1.6,devicePixelRatio),floor=Math.min(ceiling,touchRenderer?.93:.78);
+ let scale=ratio;
+ if(fps<target*.91){
+  stableWindows=0;
+  scale=Math.max(floor,ratio*Math.max(.82,Math.sqrt(fps/target)))
+ }else if(fps>target*.987){
+  if(++stableWindows>=12){scale=Math.min(ceiling,ratio+.075);stableWindows=0}
+ }else stableWindows=0;
+ if(Math.abs(scale-ratio)>.035){ratio=scale;renderer.setPixelRatio(ratio)}
+}
 function frame(ms){
  requestAnimationFrame(frame);
  if(document.hidden){nextFrame=last=0;return}
+ const rafGap=ms-rafPrev; if(rafGap>2&&rafGap<11.8&&++fastFrames>=5)highRefresh=true;
  if(state.mode==='play'&&last){
-  if(ms+.35<nextFrame)return;
+  if(ms+.35<nextFrame){rafPrev=ms;return}
   nextFrame=ms-nextFrame>=targetInterval?ms+targetInterval:nextFrame+targetInterval;
  }else nextFrame=ms+targetInterval;
+ renderBudget(ms);
  const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;activeCam.updateMatrixWorld();selectInstances(activeCam);rooms.render(elapsed,activeCam);renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';fpsFrames=fpsTime=0}
  if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>100){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
 }
@@ -4724,7 +4762,7 @@ function performTrick(index=0){
 function cinema(){clearInputs();document.body.classList.toggle('quiet')}
 function weatherLook(mode){setWeather(mode);for(const id of ['light','skyChoice'])$(id).textContent=['Солнечно','Облачно','Вечер'][weatherMode];idleDirty=true}
 function bind(){
- ratio=Math.min(1.6,Math.max(1.21,devicePixelRatio));renderer.setPixelRatio(ratio);
+ ratio=Math.min(1.6,devicePixelRatio);renderer.setPixelRatio(ratio);
  renderer.shadowMap.needsUpdate=true;weatherLook(false);
  $('light').onclick=$('skyChoice').onclick=()=>weatherLook((weatherMode+1)%3);
  $('clearHUD').onclick=$('exitQuiet').onclick=cinema;
@@ -4898,7 +4936,7 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 function openLandmark(){
  const hash=window.location?.hash;
  // Street-level comparison bookmarks, following the nine reference captures.
- const match=/^#view([1-9]|1[0-9]|2[0-9]|3[0-9]|4[0-8])$/.exec(hash);
+ const match=/^#view([1-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9])$/.exec(hash);
  if(match){
   const [here,there]=[
    [hallAt(76,-22),hallAt(49,-18)],[hallAt(66,-53),hallAt(66,18)],
@@ -4911,14 +4949,14 @@ function openLandmark(){
    [[380,59],[440,164]],[avenueAt(.937,3.7),avenueAt(.19,4.5)],
    [parkAt(-40,-28),parkAt(-41,24)],[parkAt(-43.5,32),parkAt(-41,-24)],
    [parkAt(-1.15,26.9),parkAt(-9.2,6)],[parkAt(-9.9,11.9),parkAt(-22,11.9)],
-   [hallAt(-18,-92),hallAt(-19,-52)],[hallAt(37,-94),hallAt(38,-38)],...sectors.map(s=>s[1]),[hallAt(8,15.8),hallAt(39,15.8)],[hallAt(36,8),hallAt(13,3)],[gymPoint(12,4),gymPoint(7,-6)],[parkAt(-25,28),parkAt(4,28)],[driveAt(0,21),driveAt(0,0)],[driveAt(-1,18),driveAt(7,18)],[driveAt(0,15.9),driveAt(-8,20.5)],[driveAt(0,22.45),driveAt(-8.77,47)],[driveAt(-1.35,21),driveAt(-24,42)],[hallAt(63,13.2),hallAt(22,15.8)],[driveAt(-35,-12.8),driveAt(-27,3)]
+   [hallAt(-18,-92),hallAt(-19,-52)],[hallAt(37,-94),hallAt(38,-38)],...sectors.map(s=>s[1]),[hallAt(8,15.8),hallAt(39,15.8)],[hallAt(36,8),hallAt(13,3)],[gymPoint(12,4),gymPoint(7,-6)],[parkAt(-25,28),parkAt(4,28)],[driveAt(0,21),driveAt(0,0)],[driveAt(-1,18),driveAt(7,18)],[driveAt(0,15.9),driveAt(-8,20.5)],[driveAt(0,22.45),driveAt(-8.77,47)],[driveAt(-1.35,21),driveAt(-24,42)],[hallAt(63,13.2),hallAt(22,15.8)],[driveAt(-35,-12.8),driveAt(-27,3)],[[804,415],[816,429]]
   ][+match[1]-1];
   changeRide(4);weatherLook(0);
-  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront','waterfront','fountain','culture','culture',...sectors.map(s=>s[0]),'culture','culture','waterfront','waterfront','job','job','job','job','job','street','waterfront'][match[1]-1];
+  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront','waterfront','fountain','culture','culture',...sectors.map(s=>s[0]),'culture','culture','waterfront','waterfront','job','job','job','job','job','street','waterfront','waterfront'][match[1]-1];
   selectSpot(PLAN.points.findIndex(p=>p.id===id));$('toast').classList.remove('show');
   [state.x,state.z]=safeSpot(here);
   const [tx,tz]=M(there);state.yaw=Math.atan2(tx-state.x,tz-state.z);
-  resetMotion();resetLens(1);if(+match[1]===46)lens.zoom=.83;state.pitch=+match[1]===47?-.14:+match[1]===46?.026:match[1]>=42?.022:match[1]==14?.115:match[1]>=21?-.15:-.055;return
+  resetMotion();resetLens(1);if(+match[1]===46)lens.zoom=.83;state.pitch=+match[1]===49?-.29:+match[1]===47?-.14:+match[1]===46?.026:match[1]>=42?.022:match[1]==14?.115:match[1]>=21?-.15:-.055;return
  }
  // End street bookmarks
 
