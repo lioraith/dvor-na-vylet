@@ -136,7 +136,7 @@ button:focus-visible{outline-color:var(--sun)}
 
 #knob,#padMode{display:none}
 #pause .options{flex-wrap:wrap}
-#fastMode.selected{background:#ffce73;color:#182822}
+
 @media(pointer:coarse),(max-width:770px){
 #padMode{display:inline-block}
 #touch #drivePad.stick{display:block;width:clamp(114px,min(39vw,36vh),162px);height:auto;aspect-ratio:1;border:1px solid #ffffff60;box-shadow:0 4px 18px #101d2240,inset 0 0 0 5px #def6ff10;background:radial-gradient(circle,#1929299c 38%,#0f2228b8);border-radius:50%;user-select:none;-webkit-user-select:none}
@@ -201,7 +201,7 @@ button:focus-visible{outline-color:var(--sun)}
 <button class="sub" id="walk">Прогулка как в видео</button>
 <div class="foot">Историческая реконструкция по довоенным фото и видео · отдельные размеры оценочные<br>Обновление 25.12.2026</div></div></div>
 <div id="hud" hidden><div class="header"><button id="transport">BMX</button><button id="cameraBtn">Камера</button><button id="mapBtn">План</button><button id="nextPlace">Место</button><div class="profile"><span id="fps">— FPS</span><button id="clearHUD" title="Скрыть интерфейс (H)" aria-label="Скрыть интерфейс">◉</button><button id="fullscreen" aria-label="Полный экран">⛶</button><button id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div><div class="stats"><span id="speed">0 км/ч</span> · <span id="score">0 очков</span><div class="rideinfo"><span id="cover">Плитка</span> · <span id="distance">0 м</span></div></div><canvas class="mini" id="map" width="330" height="330"></canvas><div class="help">WASD · движение　 C · камера　 V · центр　 Q · транспорт　 E 360°　 F бэкфлип　 G фронтфлип　 T родео　 Пробел · прыжок　 H · вид</div></div>
-<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Графика</span><button id="quality">Авто</button><button id="fastMode" title="Адаптивное разрешение для экранов с высокой частотой">Цель 120 FPS</button><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
+<button id="exitQuiet" aria-label="Вернуть интерфейс">↩</button><div id="toast" class="toast"></div><div id="pause" class="overlay" hidden><div class="panel"><div class="eyebrow">БЕРИСЛАВ　/　2021</div><h2>Куда отправимся?</h2><div style="color:#e8dfc7;font-size:12px;margin:8px 0">На транспорте слева поворот и трюки, справа разгон, тормоз и прыжок. Обзор — потяни экран. Зум — два пальца или колесо. Двойное касание или V — по курсу.</div><div class="manual">E · 360°　 F · Бэкфлип　 G · Фронтфлип　 T · Родео</div><div id="places"></div><div class="options"><span>Управление</span><button id="padMode">Стик</button><span>Погода</span><button id="light">Солнечно</button></div><button class="sub" id="resetPosition">Вернуться к началу участка　R</button><button class="main" id="resume">Продолжить</button><button id="menuBtn" style="width:100%;margin-top:7px">Главное меню</button></div></div>
 <div id="fullmap" class="overlay" hidden><div id="mapPanel"><div class="maptitle">ПЛАН БЕРИСЛАВА · СЕВЕР СВЕРХУ<button id="mapClose" aria-label="Закрыть карту">×</button></div><canvas id="blueprint" width="620" height="570" aria-label="Карта с пронумерованными местами"></canvas><div class="mapList"><div id="mapNear" aria-live="polite"></div><div id="mapPlaces" aria-label="Выбрать место"></div></div><p class="small mapnote">Нажми на номер или название места. Расстояния приблизительные, по прямой. План соответствует игровой геометрии, но отдельные исторические размеры и привязки оценочные. © OpenStreetMap contributors · <a style="color:#dce76c" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">источник картографии</a>. Детали реконструированы по довоенным изображениям. Дальний фон за границей игровой карты условный.</p></div></div>
 <div id="touch" hidden><div class="dpad" id="drivePad" aria-label="Движение и поворот"><i id="knob"></i><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="w" aria-label="Вперёд" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><span class="empty"></span><div role="button" class="control" draggable="false"  data-key="a" aria-label="Налево" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(-90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="s" aria-label="Назад" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  data-key="d" aria-label="Направо" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(90 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div></div><div id="skills"><div role="button" class="control" draggable="false"  id="spin360" aria-label="360°" data-glyph="360°"></div><div role="button" class="control" draggable="false"  id="rodeo" aria-label="Родео" data-glyph="Родео"></div><div role="button" class="control" draggable="false"  id="backflip" aria-label="Бэкфлип" data-glyph="Бэкфлип"></div><div role="button" class="control" draggable="false"  id="frontflip" aria-label="Фронтфлип" data-glyph="Фронтфлип"></div></div><div class="actions" id="pedals"><div role="button" class="control" draggable="false"  id="pedal" data-key="w" aria-label="Разгон" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="brake" data-key="s" aria-label="Тормоз и задний ход" data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(180 16 16)" d="M16 27V6M6 16L16 6L26 16"/></svg></div><div role="button" class="control" draggable="false"  id="switchTrick" aria-label="Сменить трюк" data-glyph="360° ›"></div><div role="button" class="control" draggable="false"  id="hop" aria-label="Прыжок" data-key=" " data-glyph=""><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" d="M16 27V6M6 16L16 6L26 16M7 4H25"/></svg></div><div role="button" class="control" draggable="false"  id="trick" aria-label="Трюк" data-glyph="⟳"></div></div></div>
 <script>/*The MIT License
@@ -394,6 +394,8 @@ for(const [i,p] of [
  [[64,308],[96,290],[116,327],[84,344]],
  [[104,280],[146,257],[167,295],[131,314]]
 ].entries())PLAN.buildings.push({id:'westRetail'+i,name:'Магазин',p,h:[4.4,4,4.7][i],wall:[0xd9ccb8,0xdac2a6,0xe1d6bc][i],roof:0x807875,type:'simple'});
+// Re-entrant corner on the west side, traced on the user-supplied OSM sheet.
+PLAN.buildings.find(b=>b.id==='music').p=[[702,197],[725,183],[767,257],[727,278],[710,245],[728,236]];
 const originalBuildings=JSON.stringify(PLAN.buildings);
 PLAN.paths=PLAN.paths.filter(p=>p.type!=='parkPaver');
 // Follow the two flanks of the flowerbed. Remove the overlapping path through its centre.
@@ -1943,12 +1945,17 @@ function buildHallGround(){
  for(let i=1;i<xs.length;i++)for(let j=1;j<ds.length;j++){
   const l=xs[i-1],r=xs[i],a=ds[j-1],b=ds[j];
   if(l===-2.3&&a===-hallLength)continue;
+  // Terminate the upper pavement inside the retaining wall. Do not draw the
+  // steep collision ramp on the outside of the wall at diagonal grid cuts.
+  const limit=u=>.52+2.7*clamp((u-18)/12,0,1);
+  if(l>=2.535&&a>=Math.max(limit(l),limit(r)))continue;
   const mat=hallVerge((l+r)/2,(a+b)/2)?surfaceMat('grass',0xc2d8a9):surfaceMat('slab',0xccc5bb);
   if(!patches.has(mat))patches.set(mat,{pos:[],uv:[],idx:[]});
   const {pos,uv,idx}=patches.get(mat),n=pos.length/3;
   if([l,r].every(u=>deck(u,a)===0&&deck(u,b)===0))continue;
   for(let [u,d] of [[l,a],[l,b],[r,b],[r,a]]){
-   const [x,z]=M(hallAt(u,d));const height=deck(u,d);
+   const depth=l>=2.535?Math.min(d,limit(u)):d;
+   const [x,z]=M(hallAt(u,depth));const height=deck(u,depth);
    pos.push(x,(u<=-37||d<=-94?.016:.035)+height,z);uv.push(...groundUV(mat.map,x,z))
   }
   idx.push(n,n+1,n+2,n,n+2,n+3)
@@ -1989,6 +1996,14 @@ function buildHallGround(){
   collisions.push({segment:[hallAt(u,d),hallAt(v,e)],w:.16});
   const span=Math.hypot(v-u,e-d),yaw=parkYaw-Math.atan2(e-d,v-u);
   const n=Math.ceil(span/1.2);
+  if(u>=2.54){
+   const foot=(u+v)/2-.215*(e-d)/span,edge=(d+e)/2+.215*(v-u)/span;
+   box(0x716f66,...pt(foot,.044,edge),span,.124,.17,yaw);
+   for(let j=0;j<n;j++){
+    const t=(j+.5)/n;
+    box(0xb1aba0,...pt(foot+(t-.5)*(v-u),.112,edge+(t-.5)*(e-d)),span/n-.009,.026,.18,yaw)
+   }
+  }
   const g=new T.PlaneGeometry(span,1,n,1),pos=g.attributes.position;
   for(let i=0;i<pos.count;i++){
    const t=pos.getX(i)/span+.5;
@@ -2336,7 +2351,7 @@ PLAN.paths.push(westLane);
 const westEntry=[[-47.7,-29],[-39.6,-29],[-33.6,-28.9],[-33.6,-24.9],[-39.1,-24.9],[-41.15,-22.85],[-46.76,-22.85]].map(([u,d])=>parkAt(u,d));
 const courtBeds=[
  [[-34,2],[-26,2],[-23,4],[-7,4.9],[-5,6.2],[-5,11.8],[-7,12.45],[-32.5,12.45],[-34,11]],
- [[5,5.1],[11,5.1],[11,10.6],[9.5,12.45],[5,12.45],[4,11.45],[4,6]],
+ [[5,6.8],[10,6.8],[10.6,7],[11,7.6],[11,11.12],[11.2,11.45],[11.7,11.6],[31,11.6],[31.65,11.8],[32,12.17],[32,12.45],[5,12.45],[4.5,12.3],[4.1,11.9],[4,11.45],[4,7.8],[4.3,7.1]],
  [[-32.4,19.25],[-7.4,19.25],[-6.3,20.4],[-6.3,22.05],[-32.4,22.05]]
 ].map(a=>a.map(([u,d])=>hallAt(u,d)));
 function courtPlanting(){
@@ -2352,10 +2367,13 @@ function courtPlanting(){
   const p=parkAt(-40.95-.06*d+.44*Math.sin(i*.8),d);
   if(!isPaved(p,.52))leafClusters.push([...M(p),.44+.17*Math.cos(i),.29+.10*Math.sin(i*2),0x53693e])
  }
+ // Continuous pedestrian apron up to the crossing on Shevchenka.
+ const apron=[[10,6.45],[15,6.45],[15,1.1],[17.9,1.1],[30,3.84],[43,3.84],[43,12.5],[10,12.5]].map(([u,d])=>hallAt(u,d));
+ flatPoly(apron,.018,surfaceMat('slab',0xcac6bf),3.8);
  for(const poly of courtBeds){
   flatPoly(poly,.029,surfaceMat('grass',0xc5cfad),4);curb(poly,.073,0xbab8aa,.093)
  }
- for(const [u,d] of [[-29,-83],[-24,-79],[-28,-66],[-23,-62],[29,-84],[30,-77],[28,-64],[-31,7],[-24,9.1],[-16,7],[-10,9.4],[-30,20.65],[-24,20.8],[-18.2,20.4],[-12,20.6],[-8,20.6],[-36.5,26],[-39.5,32],[-36.3,39],[-38,50],[-40.3,58],[-37,64],[-32,-28],[-31.8,-38],[-32,-47]]){
+ for(const [u,d] of [[-29,-83],[-24,-79],[-28,-66],[-23,-62],[29,-84],[30,-77],[28,-64],[30.7,23.4],[34.5,27.6],[36.3,32.7],[-31,7],[-24,9.1],[-16,7],[-10,9.4],[-30,20.65],[-24,20.8],[-18.2,20.4],[-12,20.6],[-8,20.6],[-36.5,26],[-39.5,32],[-36.3,39],[-38,50],[-40.3,58],[-37,64],[-32,-28],[-31.8,-38],[-32,-47]]){
   const p=hallAt(u,d);
   if(!inAnyBuilding(p)&&!isPaved(p,.65)&&!treeList.some(t=>minSeg(p,t.p,t.p)*S<3.3)){
    treeList.push({p,s:9.7+1.45*Math.sin(u+d),type:0,fixed:true});
@@ -2887,7 +2905,7 @@ function moveSpray(t){
 const paneColors=new Set([0x518c9b,0x48818c,0x41626f,0x366f83,0x548b9a,0x44828c,0x5d909e,0x4b656c,0x5c777d,0x50616b,0x697c82,0x468b97,0x3b7586,0x669aa0,0x408a9c,0x397785,0x669ca3,0x30626e,0x52656a,0x60757b,0x61737a,0x475a66,0x53646b,0x566a72,0x513a31]);
 const sharedDetails=new T.MeshPhongMaterial({shininess:19,specular:0x171819});
 const reflectivePane=new T.MeshPhongMaterial({shininess:43,specular:0x395861});
-let skyDome,lastShadow=new T.Vector2(9999,9999),shadowPlane,grassGeo,quality=0,overcast=false,weatherMode=0;
+let skyDome,lastShadow=new T.Vector2(9999,9999),shadowPlane,grassGeo,quality=1,overcast=false,weatherMode=0;
 const hemi=scene.children.find(o=>o.isHemisphereLight);
 const groundDark=[],grassRendered=[],canopies=[];
 function skyShader(dome){
@@ -3882,14 +3900,17 @@ function mapPick(canvas,x,y){
  const anchor=markers.reduce((a,b)=>Math.hypot(b.x-x,b.y-y)<Math.hypot(a.x-x,a.y-y)?b:a);
  return Math.hypot(anchor.x-x,anchor.y-y)<=9?anchor.idx:null;
 }
-let highHz=false,quickFrames=0,slowWindows=0;let fpsFrames=0,fpsTime=0,lastFps=0,last=0,lastScaleChange=0,ratio=1,lastHud=0,lastPlan=0;
-function frame(ms){requestAnimationFrame(frame);const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if(document.hidden){last=0;return;}if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;if(quality===3&&elapsed<.0125&&++quickFrames>=8)highHz=true}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';if(quality===3&&state.mode==='play'&&ms-lastScaleChange>1800){
- const budget=highHz?120:60;
- slowWindows=lastFps<budget*.90?slowWindows+1:0;
- const next=slowWindows>=2?Math.max(.56,ratio-.075):lastFps>=budget*.985&&ratio<.78&&ms-lastScaleChange>12000?Math.min(.78,ratio+.055):ratio;
- if(Math.abs(next-ratio)>.001){ratio=next;renderer.setPixelRatio(ratio);lastScaleChange=ms;slowWindows=0}
- }else if(!quality&&state.mode==='play'&&ms-lastScaleChange>2500){if(lastFps<49&&ratio>.72){ratio=Math.max(.72,ratio-.09);renderer.setPixelRatio(Math.max(.70,ratio));lastScaleChange=ms}else if(lastFps>56&&ratio<1){ratio=Math.min(1,ratio+.05);renderer.setPixelRatio(ratio);lastScaleChange=ms}}fpsFrames=fpsTime=0}
- if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>(quality===3?140:80)){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
+const targetInterval=1000/120;
+let nextFrame=0,fpsFrames=0,fpsTime=0,lastFps=0,last=0,ratio=1,lastHud=0,lastPlan=0;
+function frame(ms){
+ requestAnimationFrame(frame);
+ if(document.hidden){nextFrame=last=0;return}
+ if(state.mode==='play'&&last){
+  if(ms+.35<nextFrame)return;
+  nextFrame=ms-nextFrame>=targetInterval?ms+targetInterval:nextFrame+targetInterval;
+ }else nextFrame=ms+targetInterval;
+ const elapsed=Math.max(0,(ms-(last||ms))/1000);last=ms;if((state.mode==='pause'||state.mode==='map'||state.mode==='menu')&&!idleDirty&&ms-lastIdle<175)return;lastIdle=ms;idleDirty=false;update(state.mode==='play'?elapsed:0);tickWater(ms/1000);const activeCam=cameraUpdate(),fog=scene.fog;placeLighting(activeCam);visibilityLOD(activeCam);if(state.mode==='map')scene.fog=null;renderer.render(scene,activeCam);scene.fog=fog;if(state.mode==='play'&&elapsed>0){fpsFrames++;fpsTime+=elapsed;}if(fpsTime>=.7){lastFps=Math.round(fpsFrames/fpsTime);$('fps').textContent=lastFps+' FPS';fpsFrames=fpsTime=0}
+ if(ms-lastHud>100){$('speed').textContent=Math.round(Math.abs(state.v)*3.6)+' км/ч';$('score').textContent=state.score+' очков';$('cover').textContent=['Асфальт','Плитка','Газон','Площадка'][rideSurface];$('distance').textContent=travel<1000?Math.floor(travel)+' м':(travel/1000).toFixed(2)+' км';lastHud=ms}if(ms-lastPlan>100){drawPlan(mapC,ctx);if(state.mode==='map')drawPlan(big,bctx,true);lastPlan=ms}
 }
 function resize(){idleDirty=true;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const w=Math.min(820,Math.max(640,Math.floor(innerWidth*.6)));big.width=w;big.height=Math.round(w*.92);drawPlan(big,bctx,true)}
 let lastIdle=-999,idleDirty=true;
@@ -3902,19 +3923,10 @@ function performTrick(index=0){
  takeOff(true,index)
 }
 function cinema(){clearInputs();document.body.classList.toggle('quiet')}
-function chooseQuality(i){
- quickFrames=slowWindows=fpsFrames=fpsTime=0;highHz=false;lastScaleChange=last;
- quality=i;ratio=[1,Math.min(1.6,Math.max(1.21,devicePixelRatio)),.76,.78][i];renderer.setPixelRatio(ratio);
- $('quality').textContent=['Авто','Высокая','Лёгкая','До 120'][i];$('fastMode').classList.toggle('selected',i===3);renderer.shadowMap.needsUpdate=true;
- for(let b of grassTiles)b.visible=i!==2;
- idleDirty=true;try{localStorage.setItem('brslQuality',i)}catch{}
-}
 function weatherLook(mode){setWeather(mode);for(const id of ['light','skyChoice'])$(id).textContent=['Солнечно','Облачно','Вечер'][weatherMode];idleDirty=true}
 function bind(){
- let saved=0;try{saved=Number(localStorage.getItem('brslQuality'))}catch{}
- chooseQuality([0,1,2,3].includes(saved)?saved:0);weatherLook(false);
- $('quality').onclick=()=>chooseQuality(quality===3?0:(quality+1)%3);
- $('fastMode').onclick=()=>chooseQuality(quality===3?0:3);
+ ratio=Math.min(1.6,Math.max(1.21,devicePixelRatio));renderer.setPixelRatio(ratio);
+ renderer.shadowMap.needsUpdate=true;weatherLook(false);
  $('light').onclick=$('skyChoice').onclick=()=>weatherLook((weatherMode+1)%3);
  $('clearHUD').onclick=$('exitQuiet').onclick=cinema;
  $('walk').onclick=()=>{changeRide(4);weatherLook(true);start();resetLens(1)};
@@ -4077,7 +4089,7 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 function openLandmark(){
  const hash=window.location?.hash;
  // Street-level comparison bookmarks, following the nine reference captures.
- const match=/^#view([1-9]|1[0-9]|2[0-9]|3[0-7])$/.exec(hash);
+ const match=/^#view([1-9]|1[0-9]|2[0-9]|3[0-9])$/.exec(hash);
  if(match){
   const [here,there]=[
    [hallAt(76,-22),hallAt(49,-18)],[hallAt(66,-53),hallAt(66,18)],
@@ -4090,10 +4102,10 @@ function openLandmark(){
    [[380,59],[440,164]],[avenueAt(.937,3.7),avenueAt(.19,4.5)],
    [parkAt(-40,-28),parkAt(-41,24)],[parkAt(-43.5,32),parkAt(-41,-24)],
    [parkAt(-1.15,26.9),parkAt(-9.2,6)],[parkAt(-9.9,11.9),parkAt(-22,11.9)],
-   [hallAt(-18,-92),hallAt(-19,-52)],[hallAt(37,-94),hallAt(38,-38)],...sectors.map(s=>s[1])
+   [hallAt(-18,-92),hallAt(-19,-52)],[hallAt(37,-94),hallAt(38,-38)],...sectors.map(s=>s[1]),[hallAt(8,15.8),hallAt(39,15.8)],[hallAt(32,8),hallAt(13,3)]
   ][+match[1]-1];
   changeRide(4);weatherLook(0);
-  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront','waterfront','fountain','culture','culture',...sectors.map(s=>s[0])][match[1]-1];
+  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront','waterfront','fountain','culture','culture',...sectors.map(s=>s[0]),'culture','culture'][match[1]-1];
   selectSpot(PLAN.points.findIndex(p=>p.id===id));$('toast').classList.remove('show');
   [state.x,state.z]=safeSpot(here);
   const [tx,tz]=M(there);state.yaw=Math.atan2(tx-state.x,tz-state.z);
@@ -4128,6 +4140,6 @@ function openLandmark(){
  if(new URLSearchParams(window.location?.search||'').get('map')==='1')mode('map');
  else $('view').focus();
 }
-makeWorld().then(()=>{bind();openLandmark();if(quality===3&&renderer.compile){cameraUpdate();placeLighting(camera);visibilityLOD(camera);renderer.compile(scene,camera)}window.addEventListener('hashchange',openLandmark);$('loading').hidden=true;requestAnimationFrame(frame)}).catch(e=>{$('loading').textContent='Ошибка запуска: '+e.message;console.error(e)});
+makeWorld().then(()=>{bind();openLandmark();if(renderer.compile){cameraUpdate();placeLighting(camera);visibilityLOD(camera);renderer.compile(scene,camera)}window.addEventListener('hashchange',openLandmark);$('loading').hidden=true;requestAnimationFrame(frame)}).catch(e=>{$('loading').textContent='Ошибка запуска: '+e.message;console.error(e)});
 
 </script></body></html>
