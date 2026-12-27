@@ -864,7 +864,13 @@ scene.add(new T.HemisphereLight(0xeaf4ff,0x95816a,1.85));const sun=new T.Directi
 const staticGroup=new T.Group();scene.add(staticGroup);
 const unitBox=new T.BoxGeometry(1,1,1),unitSphere=new T.SphereGeometry(1,10,7),unitSmallSphere=new T.SphereGeometry(1,7,5),unitCylinder=new T.CylinderGeometry(1,1,1,9),dummy=new T.Object3D(),batches=new Map(),collisions=[];
 const mats={},textures={};
-function surfaceMat(name,color=0xffffff){let k=name+':'+color;if(!mats[k])mats[k]=new T.MeshLambertMaterial({map:textures[name]||null,color,side:T.DoubleSide});return mats[k]}
+function surfaceMat(name,color=0xffffff){let k=name+':'+color;if(!mats[k]){
+ const m=mats[k]=new T.MeshLambertMaterial({map:textures[name]||null,color,side:T.DoubleSide});
+ if(name==='wall'){
+  m.customProgramCacheKey=()=> 'plaster';
+  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',safeMap('vec3(.77,.75,.70)'))}
+ }
+}return mats[k]}
 function colored(c){const k='c'+c;return mats[k]||(mats[k]=new T.MeshLambertMaterial({color:c}))}
 function texture(url){return new Promise((ok,bad)=>new T.TextureLoader().load(url,t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);ok(t)},undefined,bad))}
 let foundation=0;
@@ -1725,7 +1731,10 @@ function tickWater(t){if(window.wave)window.wave.uniforms.time.value=t;waterTime
 async function makeWorld(){
  const names=['trees','grass','asphalt','paving','wall','sky'];await Promise.all(names.map(async(n,i)=>textures[n]=await texture(ASSETS[i])));
  textures.earth=textures.wall;
- prepareDetailedTextures();finishTextures();
+ prepareDetailedTextures();
+ const temporary=[textures.wall,textures.rubber,textures.brick];
+ if(touchRenderer)for(const t of temporary){t.image.width=t.image.height=1;t.dispose()}
+ finishTextures();
  textures.quay=proceduralTexture(1024,768,(ctx,w,h)=>{
   let seed=6144;const next=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   // IMG_4238, July 2019. Mixed sandy ochre, pale buff and muted brown.
@@ -1745,6 +1754,7 @@ async function makeWorld(){
   }
   for(let i=0;i<68000;i++){ctx.fillStyle=i%2?'#ffedce27':'#40322c23';ctx.fillRect(next()*w,next()*h,1+next()*3,1+next()*2)}
  });
+ holdSurfacePixels();
  for(const [name,size] of Object.entries({slab:[4,4],brick:[6.72,6.72],quay:[3.84,2.88],waveStone:[3.6,2.4],paving:[3.6,3.6],grass:[5,5],asphalt:[5.4,5.4],rubber:[3,3],earth:[2.8,2.8]}))textures[name].metres=size;
  const cv=document.createElement('canvas');cv.width=cv.height=64;const k=cv.getContext('2d');k.strokeStyle='#496f60';k.lineWidth=1.3;for(let i=0;i<64;i+=8){k.beginPath();k.moveTo(i,0);k.lineTo(i,64);k.moveTo(0,i);k.lineTo(64,i);k.stroke()}const nm=new T.CanvasTexture(cv);nm.wrapS=nm.wrapT=T.RepeatWrapping;nm.repeat.set(29,5);mats.net=new T.MeshBasicMaterial({map:nm,transparent:true,opacity:.69,depthWrite:false,side:T.DoubleSide,color:0x344e41,forceSinglePass:true});
  const dome=addMesh(new T.SphereGeometry(1000,64,32),new T.MeshBasicMaterial({map:textures.sky,side:T.BackSide,fog:false}),0,-20,0);dome.frustumCulled=false;skyShader(dome);
@@ -1770,7 +1780,26 @@ async function makeWorld(){
  parkDetails();oldParkSign();renderShrubs();particles();installStudio();finishBatch();lightPark();optimizePark();shapeDistrict();indexInstances();buildEvening();prepareMotion();
 }
 
-function proceduralTexture(w,h,draw){let cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
+const touchRenderer=typeof navigator!=='undefined'&&(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1);
+function holdSurfacePixels(){
+ if(!touchRenderer)return;
+ // Safari can discard canvas backing stores. Retain immutable RGBA instead
+ // and release the original canvases before allocating the shadow atlas.
+ for(const key of ['wall','grass','brick','asphalt','slab','quay','rubber','waveStone','granite','streetWear']){
+  const src=textures[key],cv=src?.image;
+  if(!cv?.getContext)continue;
+  const w=cv.width,h=cv.height,ctx=cv.getContext('2d');
+  const bytes=ctx.getImageData(0,0,w,h).data;
+  const tex=new T.DataTexture(new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength),w,h);
+  tex.flipY=src.flipY;tex.wrapS=src.wrapS;tex.wrapT=src.wrapT;
+  tex.colorSpace=src.colorSpace;tex.generateMipmaps=true;
+  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
+  tex.anisotropy=Math.min(src.anisotropy,renderer.capabilities.getMaxAnisotropy());
+  tex.repeat.copy(src.repeat);tex.offset.copy(src.offset);tex.needsUpdate=true;
+  textures[key]=tex;cv.width=cv.height=1;src.dispose()
+ }
+}
+function proceduralTexture(w,h,draw){let cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d',{willReadFrequently:touchRenderer}),w,h);let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 function prepareDetailedTextures(){
  textures.brick=proceduralTexture(1024,1024,(q,w,h)=>{q.fillStyle='#6e6863';q.fillRect(0,0,w,h);for(let y=0;y<28;y++)for(let x=-1;x<29;x++){let a=(x+(y%2)*.5)*36.6,b=y*36.6;let c=rand();q.fillStyle=c>.88?'#b8a064':c>.76?'#93856b':['#777879','#777670','#686b70','#858079','#8b8580','#716b6f'][Math.floor(rand()*6)];q.beginPath();q.roundRect(a+1,b+1,34,34,2);q.fill();q.fillStyle='#ffffff25';q.fillRect(a+3,b+3,30,1)}for(let i=0;i<48000;i++){q.fillStyle=i%2?'#3f342523':'#f6edd225';q.fillRect(rand()*w,rand()*h,1+rand()*2,1+rand()*2)}});
  textures.rubber=proceduralTexture(512,512,(q,w,h)=>{q.fillStyle='#354c45';q.fillRect(0,0,w,h);for(let y=0;y<5;y++)for(let x=0;x<5;x++){q.fillStyle=(x+y)%2?'#57806a':'#ae554b';q.fillRect(x*102.4+1,y*102.4+1,100.4,100.4)}for(let i=0;i<14000;i++){q.fillStyle=i%2?'#222b2c22':'#dedbd21c';q.fillRect(rand()*w,rand()*h,1.4,1.3)}});
@@ -3330,7 +3359,7 @@ function skyShader(dome){
 function streetTiles(kind){
  let seed=351787;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const rubber=kind==='rubber',park=kind==='park',size=rubber?512:park?2048:1024;
+ const rubber=kind==='rubber',park=kind==='park',size=rubber?512:park?(touchRenderer?1024:2048):1024;
  const tex=proceduralTexture(size,size,(c,w,h)=>{
   c.fillStyle=rubber?'#473f3d':park?'#494344':'#685e5d';c.fillRect(0,0,w,h);
   const fill=(rgb,v)=>'rgb('+rgb.map(a=>Math.round(a+v)).join(',')+')';
@@ -3480,6 +3509,10 @@ function finishTextures(){
    #include <opaque_fragment>`);
  };
 }
+// Only opaque surfaces have a known base colour. Leave alpha-cut foliage alone.
+function safeMap(base){
+ return '\nvec4 originalTint=diffuseColor;\n#include <map_fragment>\nif(max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b)<0.0003)diffuseColor=originalTint*vec4('+base+',1.0);\n'
+}
 function groundFinish(mat,isGrass){
  if(mat.userData.weathered)return;mat.userData.weathered=true;
  const isAsphalt=mat.map===textures.asphalt;
@@ -3492,7 +3525,7 @@ function groundFinish(mat,isGrass){
    float streetNoise(vec2 p){return texture2D(streetWear,p*.125+vec2(.073,.327)).r;}
   `;
   s.fragmentShader='uniform sampler2D grit;varying vec3 yardPos;\n'+((isAsphalt||isGrass)?asphaltNoise:'')+s.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
+   ${safeMap(isGrass?'vec3(.14,.25,.055)':isAsphalt?'vec3(.155,.15,.15)':'vec3(.36,.33,.29)')}
    float dust=texture2D(grit,yardPos.xz*.041).g;
    float grit2=texture2D(grit,yardPos.xz*.73).r;
    diffuseColor.rgb*=clamp(.91+.59*dust+.58*grit2,.72,1.35);
@@ -3663,7 +3696,7 @@ function lightPark(){
  ambientContacts();scene.fog=new T.FogExp2(0xc0d3df,.0057);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;
- sun.castShadow=true;sun.shadow.mapSize.setScalar(innerWidth>730?2048:1536);
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(touchRenderer?1024:innerWidth>730?2048:1536);
  sun.shadow.normalBias=.031;sun.shadow.bias=-.000095;
  const cam=sun.shadow.camera;Object.assign(cam,{left:-41,right:41,top:41,bottom:-41,near:3,far:245});cam.updateProjectionMatrix();
  scene.add(sun.target);
@@ -3721,7 +3754,7 @@ function setWeather(mode){
  weatherMode=mode===2?2:mode?1:0;const night=weatherMode===2,cloud=weatherMode===1;
  overcast=cloud;cloudCover.value=cloud?1:0;eveningFactor.value=night?1:0;
  hemi.color.setHex(night?0x9fb4ed:cloud?0xe5f0ff:0xd3e7ff);hemi.groundColor.setHex(night?0x777999:cloud?0xa4a399:0xc5a582);
- hemi.intensity=night?.67:cloud?2.3:1.68;sun.intensity=night?.10:cloud?.71:2.57;
+ hemi.intensity=night?.67:cloud?2.3:1.84;sun.intensity=night?.10:cloud?.71:2.57;
  sun.color.setHex(night?0x799bd7:cloud?0xfff7eb:0xffe4bb);renderer.toneMappingExposure=night?1.03:cloud?.975:1.045;
  scene.fog.color.setHex(night?0x1b304b:cloud?0xccd5da:0xc6dae4);
  for(let t of canopies)t.material.color.setHex(night?0x7e90aa:cloud?0xb8c5bd:0xffffff);
@@ -4592,6 +4625,10 @@ function bind(){
  $('walk').onclick=()=>{changeRide(4);weatherLook(true);start();resetLens(1)};
  $('map').onclick=()=>mode('map');$('resetPosition').onclick=()=>selectSpot(state.location);
  $('view').style.touchAction='none';
+ $('view').addEventListener('webglcontextrestored',()=>{
+  for(const t of Object.values(textures))if(t?.isTexture)t.needsUpdate=true;
+  renderer.shadowMap.needsUpdate=true;idleDirty=true;last=0
+ });
 
  $('riderChoice').innerHTML=colors.map((c,i)=>'<button data-n="'+i+'" aria-label="Райдер '+(i+1)+'"><span style="background:#'+c.toString(16).padStart(6,'0')+'"></span>Райдер '+(i+1)+'</button>').join('');$('riderChoice').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>changePerson(i));
  const icons=['M3 23a6 6 0 1 0 12 0a6 6 0 1 0-12 0M29 23a6 6 0 1 0 12 0a6 6 0 1 0-12 0M9 23l9-9 5 9H9m14 0 7-10-12 1-2-3h-4m23 12-6-15h-5','M1 22a8 8 0 1 0 16 0a8 8 0 1 0-16 0M27 22a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9 22l9-9 4 10-13-1m13 1 8-13-12 3-2-5h-4m23 14L29 6h-5','M4 26a3 3 0 1 0 6 0a3 3 0 1 0-6 0M32 26a3 3 0 1 0 6 0a3 3 0 1 0-6 0M7 25h18l8-7m2 8L30 5h-7','M2 13q2 6 8 6h24q6 0 8-6M9 25a3 3 0 1 0 6 0a3 3 0 1 0-6 0M29 25a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M22 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M13 19l3-6 7-3-3 10-7 10m7-10 7 3 2 7m-6-20 4 7 6 1'];
