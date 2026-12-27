@@ -373,7 +373,7 @@ const approach=t=>[gate[0]+33*t,gate[1]+57*t];
 const parkCross=[[617,460],newBasin,[785,361]];
 const sportsRect=[.125,.065,.418,.448],playRect=[.635,.06,.914,.417];
 // 00:10 and 00:21 in the supplied drone clip: paving meets the rail.
-const promenadeOutline=[[630,526.63],[812,418],[812,454],[723,505],[641,546]];
+const promenadeOutline=[[630,526.63],[815,416.2],[817,450.75],[812,454],[723,505],[641,546]];
 const oldAngle=-Math.atan2(5,31);
 function around(p,x,z,yaw=oldAngle){
  const cs=Math.cos(yaw),sn=Math.sin(yaw);
@@ -438,11 +438,13 @@ addWalk(5.0,approach(-.25),gate,parkAt(0,-5.15));
 addWalk(3.65,parkAt(0,5.15),parkAt(0,27.6));
 addWalk(3.9,parkAt(-45,0),parkAt(-5.15,0));
 addWalk(3.9,parkAt(5.15,0),parkAt(34.2,0));
-addWalk(3.3,parkAt(34.2,-25.4),parkAt(34.2,0),[807,422],[811,429]);
+addWalk(5.6,[743,302],parkAt(35,-24),parkAt(35,0),parkAt(35,28));
 // The tree canopy hides the exact paving. A single western route connects the court crosswalk and quay.
 addWalk(4.7,parkAt(-34.4,-26.1),gate,parkAt(34.2,-25.4));
 addWalk(2.85,parkAt(0,12.35),signAnchor,parkAt(34.8,12.35));
-addWalk(2.5,parkAt(-17,0),parkAt(-17,5.5),parkAt(-10.5,6.6),parkAt(-10.5,18.3),[724,464]);
+const gymRoute=[[-17,0],[-17,5.5],[-10.5,6.6],[-10.5,11.9],[-14.1,11.9]].map(([u,d])=>parkAt(u,d));
+addWalk(2.5,...gymRoute);
+
 addWalk(2,parkAt(-17,0),parkAt(-17,-3.45));
 addWalk(2,parkAt(0,-10.43),parkAt(6.35,-10.43));
 for(let u of [11.78,20.25])addWalk(1.42,parkAt(u,-3.97),parkAt(u,0));
@@ -1630,7 +1632,7 @@ streetByName('Паркова').p=[[74,41],[168,211],[344,531],[358,567],[402,687
 streetByName('Воскресенська').p=[[282,-103],[394,82],[572,398]];
 streetByName('Гоголя').p=[[579,-171],[649,-43],[796,269]];
 PLAN.streets[5].p=[[358,566],[457,531]];
-PLAN.streets[6].p=[[743,302],[790,380],[823,425]];
+PLAN.streets.splice(6,1);
 PLAN.paths[0].p=[[214,278],[245,295],[279,306],[359,454],[350,492]];
 PLAN.paths[1].p=[[279,306],[346,282],[359,305],hp(.22,-3.24)];
 PLAN.paths[2].p=[[279,306],[345,325],[371,321]];
@@ -2168,7 +2170,9 @@ function makeTerrace(){
 // Named shapes are shared by rendering, collision, surface classification and map.
 const footballPlot=PLAN.plots.find(p=>p.id==='tennis').p;
 const sandPlot=PLAN.plots.find(p=>p.id==='court2').p;
-const exercisePlot=localRect(.113,.601,.38,.735);
+const gymCenter=Q(.246,.668);
+const gymPoint=(u,d)=>around(gymCenter,u,d,parkYaw);
+const exercisePlot=parkRect(gymCenter,21.2,7.3,parkYaw);
 siteMasks[2]=exercisePlot;
 const railLines=[];
 function quarterDetails(){
@@ -2238,10 +2242,14 @@ function quarterDetails(){
 }
 function gymSet(){
  const yellow=0xe9bb32,blue=0x206aab,seat=0x303c47;
- flatPoly(exercisePlot,.032,surfaceMat('slab',0xd0c7b5),3.6);curb(exercisePlot,.087,0xb5b2a7);
- const pt=(u,v)=>around(Q(.246,.668),u,v,parkYaw);
+ flatPoly(exercisePlot,.032,surfaceMat('slab',0xd0c7b5),3.6);// Level entrance at the centre of the short side.
+ for(const [u,d,w,l] of [[0,-3.65,21.2,.12],[0,3.65,21.2,.12],[-10.6,0,.12,7.3],[10.6,-2.5,.12,2.3],[10.6,2.5,.12,2.3]]){
+  const [x,z]=M(gymPoint(u,d));box(0xb5b2a7,x,.044,z,w,.088,l,parkYaw)
+ }
+ const pt=gymPoint;
  const P=(u,v,h)=>{const [x,z]=M(pt(u,v));return [x,h,z]};
  const pole=(u,v,h)=>{rod(blue,P(u,v,0),P(u,v,h),.066);ball(yellow,...P(u,v,h),.085,.07,.085);cyl(seat,...P(u,v,.062),.16,.12);collisions.push({circle:pt(u,v),r:.102})};
+ const [mx,mz]=M(gymCenter);box(0x555e5c,mx,.041,mz,6.08,.018,2.94,parkYaw);
  for(let u of [-2.4,0,2.4])for(let v of [-.83,.83])pole(u,v,2.32);
  for(let i=0;i<=15;i++){
   const u=-2.4+i*.32;rod(yellow,P(u,-.83,2.27),P(u,.83,2.27),.026)
@@ -2251,6 +2259,7 @@ function gymSet(){
  for(const [u,v,kind] of [[-7,-1.6,0],[-4.8,1.4,1],[4.5,-1.45,0],[6.9,-1.45,1],[4.5,1.38,2],[7,1.38,3]]){
   const H=kind===2?1.14:1.98;
   pole(u,v,H);
+  const [gx,gz]=M(pt(u,v+.28));box(0x505756,gx,.041,gz,1.5,.018,1.6,parkYaw);
   const L=(a,h,b)=>P(u+a,v+b,h);
   for(let s of [-1,1]){
    rod(yellow,L(0,H-.13,0),L(.37*s,H-.05,.16),.037);
@@ -3075,6 +3084,8 @@ function visualTrees(){
  makeGrass()
 }
 function renderShrubs(){
+ const gymClearance=parkRect(gymCenter,22.8,8.9,parkYaw);
+ for(let i=leafClusters.length-1;i>=0;i--){const [x,z]=leafClusters[i];if(pointIn(UV(x,z),gymClearance))leafClusters.splice(i,1)}
  const bushMap=proceduralTexture(256,256,(c,w,h)=>{
   c.drawImage(textures.trees.image,26,31,604,580,0,0,256,256);
   c.globalCompositeOperation='destination-in';c.beginPath();c.ellipse(128,144,123,130,0,0,TAU);c.fill()
@@ -3970,7 +3981,7 @@ changePerson(0);changeRide(0);spawn(0);mode('menu');resize();
 function openLandmark(){
  const hash=window.location?.hash;
  // Street-level comparison bookmarks, following the nine reference captures.
- const match=/^#view([1-9]|1[0-9]|20)$/.exec(hash);
+ const match=/^#view([1-9]|1[0-9]|2[0-2])$/.exec(hash);
  if(match){
   const [here,there]=[
    [hallAt(76,-22),hallAt(49,-18)],[hallAt(66,-53),hallAt(66,18)],
@@ -3981,14 +3992,15 @@ function openLandmark(){
    [[584,391],[743,300]],[[643,528],[732,479]],[[722,501],[749,469]],
    [hallAt(-42,-13),hallAt(-36,-57)],[hallAt(70,-56),hallAt(49,-36)],
    [[380,59],[440,164]],[avenueAt(.937,3.7),avenueAt(.19,4.5)],
-   [parkAt(-40,-28),parkAt(-41,24)],[parkAt(-43.5,32),parkAt(-41,-24)]
+   [parkAt(-40,-28),parkAt(-41,24)],[parkAt(-43.5,32),parkAt(-41,-24)],
+   [parkAt(-1.15,26.9),parkAt(-9.2,6)],[parkAt(-9.9,11.9),parkAt(-22,11.9)]
   ][+match[1]-1];
   changeRide(4);weatherLook(0);
-  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront'][match[1]-1];
+  const id=['culture','street','store','store','square','culture','memorial','upper','street','playground','street','street','waterfront','waterfront','culture','culture','store','square','street','waterfront','waterfront','fountain'][match[1]-1];
   selectSpot(PLAN.points.findIndex(p=>p.id===id));$('toast').classList.remove('show');
   [state.x,state.z]=safeSpot(here);
   const [tx,tz]=M(there);state.yaw=Math.atan2(tx-state.x,tz-state.z);
-  resetMotion();resetLens(1);state.pitch=match[1]==14?.115:-.055;return
+  resetMotion();resetLens(1);state.pitch=match[1]==14?.115:match[1]>=21?-.15:-.055;return
  }
  // End street bookmarks
 
